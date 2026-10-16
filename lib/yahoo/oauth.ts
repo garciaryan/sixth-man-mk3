@@ -18,9 +18,9 @@ export class YahooAuthError extends Error {
 }
 
 export function authorizeUrl(cfg: Pick<OAuthConfig, "clientId" | "redirectUri">, state: string): string {
-  const q = new URLSearchParams({
-    client_id: cfg.clientId, redirect_uri: cfg.redirectUri, response_type: "code", scope: "openid fspt-r", state,
-  });
+  // No `scope`: Yahoo grants the app's configured permissions. An explicit "openid fspt-r" gave tokens that every
+  // Fantasy endpoint refused (403 "This application is not authorized to perform this action").
+  const q = new URLSearchParams({ client_id: cfg.clientId, redirect_uri: cfg.redirectUri, response_type: "code", state });
   return `${AUTHORIZE}?${q}`;
 }
 

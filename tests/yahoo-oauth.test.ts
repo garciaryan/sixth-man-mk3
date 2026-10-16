@@ -5,13 +5,15 @@ import { stubFetch, json } from "./helpers/fetch-stub.ts";
 
 const cfg = { clientId: "cid", clientSecret: "csec", redirectUri: "https://x.test/api/auth/callback" };
 
-test("authorize URL carries client, redirect, scope and state", () => {
+test("authorize URL carries client, redirect and state, and no scope", () => {
   const u = new URL(authorizeUrl(cfg, "st8"));
   assert.equal(u.origin + u.pathname, "https://api.login.yahoo.com/oauth2/request_auth");
   assert.equal(u.searchParams.get("client_id"), "cid");
   assert.equal(u.searchParams.get("redirect_uri"), cfg.redirectUri);
   assert.equal(u.searchParams.get("response_type"), "code");
-  assert.equal(u.searchParams.get("scope"), "openid fspt-r");
+  // No scope: Yahoo then grants the developer app's configured permissions (Fantasy Sports Read, OpenID).
+  // Asking for "openid fspt-r" produced tokens every Fantasy endpoint refused with 403.
+  assert.equal(u.searchParams.has("scope"), false);
   assert.equal(u.searchParams.get("state"), "st8");
 });
 
