@@ -15,6 +15,14 @@ export class NeedsReconnectError extends Error {
   }
 }
 
+/** Yahoo's explanation from an error response (its <description> or JSON description), shortened for logs and UI. */
+async function reason(res: Response): Promise<string> {
+  const text = (await res.text().catch(() => "")).trim();
+  if (!text) return "";
+  const desc = /<description>([\s\S]*?)<\/description>/.exec(text)?.[1] ?? /"description"\s*:\s*"([^"]*)"/.exec(text)?.[1] ?? text;
+  return `: ${desc.replace(/\s+/g, " ").slice(0, 300)}`;
+}
+
 export type YahooClient = { get(path: string): Promise<unknown> };
 type Throttle = { nextAt: number };
 
@@ -84,7 +92,9 @@ export function createClient(deps: {
         continue;
       }
       const retryable = res.status === 429 || res.status >= 500;
-      if (!retryable || attempt >= BACKOFF_MS.length) throw new Error(`Yahoo request failed (${res.status}) for ${path}`);
+      if (!retryable || attempt >= BACKOFF_MS.length) {
+        throw new Error(`Yahoo request failed (${res.status}) for ${path}${await reason(res)}`);
+      }
       await sleep(BACKOFF_MS[attempt]);
     }
   }

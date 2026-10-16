@@ -128,3 +128,9 @@ test("a second 401 after a refresh fails without refreshing again", async () => 
   await assert.rejects(t.client.get("/a"), /401/);
   assert.equal(t.calls.length, 3);
 });
+
+test("a refused request includes Yahoo's reason", async () => {
+  const body = '<?xml version="1.0"?><error><description>Please provide valid credentials. OAuth oauth_problem="scope_rejected"</description></error>';
+  const t = setup([new Response(body, { status: 403 })]);
+  await assert.rejects(t.client.get("/a"), /403.*scope_rejected/s);
+});
