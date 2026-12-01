@@ -1,7 +1,7 @@
 // Reads and writes for synced league data and users. Server-side only.
 import type { DatabaseSync } from "node:sqlite";
 import type { GameRow, StatMap } from "./scoring.ts";
-import type { LeagueSettings, Player, Team, User } from "./yahoo/parse.ts";
+import type { LeagueSettings, Move, Player, Team, User } from "./yahoo/parse.ts";
 
 function tx<T>(db: DatabaseSync, fn: () => T): T {
   db.exec("BEGIN");
@@ -96,6 +96,26 @@ export function getPlayers(db: DatabaseSync): Player[] {
     injuryStatus: r.injury_status, ownerTeamKey: r.owner_team_key, headshotUrl: r.headshot_url,
     pctOwned: r.percent_owned, pctOwnedDelta: r.percent_owned_delta, uniformNumber: r.uniform_number ?? null,
   }));
+}
+
+/** When the full player list was last saved (ms), or null before the first sync. */
+export function playersRefreshedAt(db: DatabaseSync): number | null {
+  const r = db.prepare("SELECT MAX(updated_at) AS t FROM players").get() as { t: number | null } | undefined;
+  return r?.t ?? null;
+}
+
+/** Applies completed league moves to who owns whom, oldest first, and returns how many owner changes it made. Moves
+ * that aren't complete and players we don't have are skipped. `updated_at` is left alone: it marks the last full
+ * refresh. */
+export function applyMoves(db: DatabaseSync, moves: Move[]): number {
+  return tx(db, () => {
+    const set = db.prepare("UPDATE players SET owner_team_key = ? WHERE player_key = ? AND owner_team_key IS NOT ?");
+    let changed = 0;
+    for (const m of [...moves].filter((m) => m.status === "successful").sort((a, b) => a.id - b.id)) {
+      for (const c of m.changes) changed += Number(set.run(c.ownerTeamKey, c.playerKey, c.ownerTeamKey).changes);
+    }
+    return changed;
+  });
 }
 
 /** Replaces one date's stats and marks the date synced, atomically. */

@@ -4,7 +4,10 @@ import { DatabaseSync } from "node:sqlite";
 import { migrate, migrations } from "../lib/migrations.ts";
 import {
   getWatched, setWatched, saveGameDay, getGames, getSyncState, saveLeague, getLeague, savePlayers, getPlayers, saveTeams, getTeams, upsertUser, getUser,
+  applyMoves, playersRefreshedAt,
 } from "../lib/store.ts";
+import { parseTransactions } from "../lib/yahoo/parse.ts";
+import { fixture } from "./helpers/fixtures.ts";
 
 function fresh() {
   const db = new DatabaseSync(":memory:");
@@ -69,4 +72,31 @@ test("watched players are kept per manager", () => {
   setWatched(db, "G1", "p1", false);
   setWatched(db, "G1", "p9", false);
   assert.equal(getWatched(db, "G1").size, 0);
+});
+
+/** Three players as the last full refresh (at 1 000 ms) left them. */
+function seeded() {
+  const db = fresh();
+  const P = (playerKey: string, ownerTeamKey: string | null) =>
+    ({ playerKey, name: playerKey, nbaTeam: "X", positions: [], injuryStatus: null, ownerTeamKey, headshotUrl: null, pctOwned: null, pctOwnedDelta: null, uniformNumber: null });
+  savePlayers(db, [P("466.p.6583", "466.l.1001.t.3"), P("466.p.5352", null), P("466.p.7001", "466.l.1001.t.1")], 1_000);
+  return db;
+}
+
+test("moves apply oldest first; incomplete moves and unknown players are skipped", () => {
+  const db = seeded();
+  const changed = applyMoves(db, parseTransactions(fixture("league-transactions")));
+  const owner = (k: string) => getPlayers(db).find((p) => p.playerKey === k)!.ownerTeamKey;
+  assert.equal(owner("466.p.5352"), "466.l.1001.t.3"); // added
+  assert.equal(owner("466.p.6583"), null); // dropped; the newer proposed trade to t.1 is ignored
+  assert.equal(owner("466.p.7001"), "466.l.1001.t.2"); // traded
+  assert.equal(changed, 3); // 466.p.9999 isn't ours and changes nothing
+  assert.equal(applyMoves(db, parseTransactions(fixture("league-transactions"))), 0, "applying again changes nothing");
+});
+
+test("applying moves keeps the last full refresh time", () => {
+  const db = seeded();
+  applyMoves(db, parseTransactions(fixture("league-transactions")));
+  assert.equal(playersRefreshedAt(db), 1_000);
+  assert.equal(playersRefreshedAt(fresh()), null);
 });
