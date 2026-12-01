@@ -1,8 +1,8 @@
 // Typed Yahoo Fantasy API calls on top of the throttled client. Server-side only.
 import type { YahooClient } from "./client.ts";
 import {
-  parseDateStats, parsePlayers, parseSettings, parseTeams, parseUserLeagues, parseUserTeams,
-  type LeagueSettings, type Player, type PlayerStatRow, type Team, type UserLeague,
+  parseDateStats, parsePlayers, parseSettings, parseTeams, parseTransactions, parseUserLeagues, parseUserTeams,
+  type LeagueSettings, type Move, type Player, type PlayerStatRow, type Team, type UserLeague,
 } from "./parse.ts";
 
 export const PAGE = 25;
@@ -36,6 +36,21 @@ export async function getAllPlayers(client: Getter, leagueKey: string): Promise<
     }
   }
   return [...byKey.values()];
+}
+
+/** The league's adds, drops and trades at or after `since` (ms), newest first. Pages back 25 at a time and stops at a
+ * short page, at a move older than `since`, or after `maxPages`. */
+export async function getMovesSince(client: Getter, leagueKey: string, since: number, maxPages = 4): Promise<Move[]> {
+  const out: Move[] = [];
+  for (let page = 0; page < maxPages; page++) {
+    const moves = parseTransactions((await client.get(`/league/${leagueKey}/transactions;types=add,drop,trade;start=${page * PAGE};count=${PAGE}`)) as Json);
+    for (const m of moves) {
+      if (m.at < since) return out;
+      out.push(m);
+    }
+    if (moves.length < PAGE) break;
+  }
+  return out;
 }
 
 /** One date's stat lines for the given players (only those who played), 25 players per request. */

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getAllPlayers, getDateStats, getUserLeagues, getUserTeams, getSettings, getTeams } from "../lib/yahoo/api.ts";
+import { getAllPlayers, getDateStats, getMovesSince, getUserLeagues, getUserTeams, getSettings, getTeams } from "../lib/yahoo/api.ts";
 import { fixture } from "./helpers/fixtures.ts";
 
 function playersPage(n: number, offset: number, owned: boolean) {
@@ -60,4 +60,41 @@ test("the simple calls hit the documented paths", async () => {
     "/league/466.l.1/settings",
     "/league/466.l.1/teams",
   ]);
+});
+
+/** A transactions response with one drop to waivers per id, newest first as Yahoo sends them. */
+function movesPage(ids: number[], atOf: (id: number) => number) {
+  const transactions: Record<string, unknown> = { count: ids.length };
+  ids.forEach((id, i) => {
+    transactions[i] = { transaction: [
+      { transaction_id: String(id), type: "drop", status: "successful", timestamp: String(atOf(id) / 1000) },
+      { players: { 0: { player: [[{ player_key: `466.p.${id}` }], { transaction_data: { type: "drop", destination_type: "waivers" } }] }, count: 1 } },
+    ] };
+  });
+  return { fantasy_content: { league: [{}, { transactions }] } };
+}
+
+test("getMovesSince stops at the first move older than the cutoff", async () => {
+  const at = (id: number) => id * 1000;
+  const s = stub(() => movesPage([60, 59, 58, 57], at));
+  const moves = await getMovesSince(s.client, "466.l.1", 58_000);
+  assert.deepEqual(moves.map((m) => m.id), [60, 59, 58]);
+  assert.deepEqual(s.paths, ["/league/466.l.1/transactions;types=add,drop,trade;start=0;count=25"]);
+});
+
+test("getMovesSince pages while every move is newer, up to the page limit", async () => {
+  const s = stub((p) => {
+    const start = Number(/start=(\d+)/.exec(p)![1]);
+    return movesPage(Array.from({ length: 25 }, (_, i) => 1000 - start - i), (id) => id * 1000);
+  });
+  const moves = await getMovesSince(s.client, "466.l.1", 0, 4);
+  assert.equal(moves.length, 100);
+  assert.equal(s.paths.length, 4);
+  assert.match(s.paths[3], /start=75;count=25$/);
+});
+
+test("getMovesSince stops on a short page", async () => {
+  const s = stub(() => movesPage([3, 2], (id) => id * 1000));
+  assert.equal((await getMovesSince(s.client, "466.l.1", 0)).length, 2);
+  assert.equal(s.paths.length, 1);
 });
