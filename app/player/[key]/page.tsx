@@ -34,7 +34,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
           <p className="muted" style={{ margin: "4px 0 0" }}>{player.nbaTeam} · {player.positions.join(", ")}</p>
           {owner && (
             <a className="owner-line" href={`/players?owner=${encodeURIComponent(owner.teamKey)}`}>
-              {owner.logoUrl && <img src={owner.logoUrl} alt="" width={20} height={20} />}
               {owner.name}
             </a>
           )}

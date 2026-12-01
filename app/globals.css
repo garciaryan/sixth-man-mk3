@@ -147,7 +147,5 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 .pct-trend { font-size: 0.8em; font-weight: 600; }
 .pct-trend.up { color: var(--up); }
 .pct-trend.down { color: var(--down); }
-.owner-line { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 600; color: var(--text);
-  text-decoration: none; }
-.owner-line img { border-radius: 50%; object-fit: cover; }
+.owner-line { display: inline-block; margin-top: 6px; font-weight: 600; color: var(--text); text-decoration: none; }
 .owner-line:hover { text-decoration: underline; }
