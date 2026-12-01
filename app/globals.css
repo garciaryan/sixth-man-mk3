@@ -74,11 +74,6 @@ td.best { background: var(--best); font-weight: 600; }
 .filters label.check { flex-direction: row; align-items: center; gap: 6px; padding-bottom: 8px; }
 input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
   background: var(--surface); color: var(--text); }
-.site-header { display: flex; gap: 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border);
-  background: var(--surface); flex-wrap: wrap; }
-.site-header .brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
-.site-header nav { display: flex; gap: 14px; }
-.site-header nav a { text-decoration: none; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 @media (max-width: 700px) {
   .col-stat { display: none; }
@@ -105,3 +100,43 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 .star:hover { color: var(--text); }
 .star.on { color: #f5b301; }
 .star:focus-visible { outline: 2px solid var(--accent); }
+
+/* Drawer navigation: dark in both themes. */
+.app { --drawer-w: 240px; min-height: 100vh; }
+.drawer { --d-bg: #0b0b0c; --d-text: #e4e4e7; --d-muted: #8b8b93; --d-hover: #18181b; --d-on: #232327; --d-line: #26262a;
+  background: var(--d-bg); color: var(--d-text); width: var(--drawer-w); height: 100vh; position: fixed; top: 0; left: 0;
+  display: flex; flex-direction: column; padding: 14px 10px; overflow-y: auto; z-index: 30; }
+.drawer nav { display: flex; flex-direction: column; gap: 2px; }
+.drawer hr { border: 0; border-top: 1px solid var(--d-line); margin: 10px 8px; width: auto; }
+.drawer-head { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; }
+.drawer-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-sub { font-size: 0.8rem; color: var(--d-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-logo { flex: none; border-radius: 50%; object-fit: cover; background: #2e2547; color: #c4b5fd; display: inline-grid;
+  place-items: center; font-weight: 700; }
+.drawer-item { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 9px; color: var(--d-text);
+  text-decoration: none; font-size: 0.95rem; background: none; border: 0; width: 100%; font: inherit; cursor: pointer; text-align: left; }
+.drawer-item svg { flex: none; color: var(--d-muted); }
+.drawer-item:hover { background: var(--d-hover); }
+.drawer-item.on { background: var(--d-on); font-weight: 600; }
+.drawer-item.on svg { color: var(--d-text); }
+.drawer-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-count { font-size: 0.72rem; font-variant-numeric: tabular-nums; border: 1px solid var(--d-line); background: var(--d-on);
+  border-radius: 6px; padding: 1px 6px; color: var(--d-text); }
+.drawer-section { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--d-muted); padding: 4px 10px; }
+.drawer-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--d-line); font-size: 0.8rem; color: var(--d-muted); }
+.drawer-foot > span { display: block; padding: 4px 10px 6px; }
+.drawer-signout { color: var(--d-muted); }
+.topbar, .drawer-close, .drawer-backdrop { display: none; }
+.app-main { margin-left: var(--drawer-w); min-width: 0; }
+@media (max-width: 899px) {
+  .app-main { margin-left: 0; }
+  .topbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border);
+    background: var(--surface); position: sticky; top: 0; z-index: 20; }
+  .topbar-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-btn { background: none; border: 0; color: inherit; padding: 6px; border-radius: 8px; cursor: pointer; line-height: 0; }
+  .drawer { width: min(84vw, 300px); transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: none; }
+  .drawer-open .drawer { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); }
+  .drawer-close { display: inline-flex; margin-left: auto; color: var(--d-muted); }
+  .drawer-open .drawer-backdrop { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 25; }
+}
+@media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
