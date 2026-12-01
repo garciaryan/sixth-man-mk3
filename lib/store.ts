@@ -77,21 +77,23 @@ export function setWatched(db: DatabaseSync, guid: string, playerKey: string, on
 export function savePlayers(db: DatabaseSync, players: Player[], now = Date.now()): void {
   tx(db, () => {
     const up = db.prepare(
-      `INSERT INTO players (player_key, name, nba_team, positions_json, injury_status, owner_team_key, headshot_url, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO players (player_key, name, nba_team, positions_json, injury_status, owner_team_key, headshot_url, percent_owned, percent_owned_delta, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(player_key) DO UPDATE SET name = excluded.name, nba_team = excluded.nba_team,
          positions_json = excluded.positions_json, injury_status = excluded.injury_status,
-         owner_team_key = excluded.owner_team_key, headshot_url = excluded.headshot_url, updated_at = excluded.updated_at`,
+         owner_team_key = excluded.owner_team_key, headshot_url = excluded.headshot_url,
+         percent_owned = excluded.percent_owned, percent_owned_delta = excluded.percent_owned_delta, updated_at = excluded.updated_at`,
     );
-    for (const p of players) up.run(p.playerKey, p.name, p.nbaTeam, JSON.stringify(p.positions), p.injuryStatus, p.ownerTeamKey, p.headshotUrl, now);
+    for (const p of players) up.run(p.playerKey, p.name, p.nbaTeam, JSON.stringify(p.positions), p.injuryStatus, p.ownerTeamKey, p.headshotUrl, p.pctOwned, p.pctOwnedDelta, now);
   });
 }
 
 export function getPlayers(db: DatabaseSync): Player[] {
-  const rows = db.prepare("SELECT * FROM players ORDER BY name").all() as Record<string, string | null>[];
+  const rows = db.prepare("SELECT * FROM players ORDER BY name").all() as Record<string, any>[];
   return rows.map((r) => ({
     playerKey: r.player_key!, name: r.name!, nbaTeam: r.nba_team ?? "", positions: JSON.parse(r.positions_json!),
     injuryStatus: r.injury_status, ownerTeamKey: r.owner_team_key, headshotUrl: r.headshot_url,
+    pctOwned: r.percent_owned, pctOwnedDelta: r.percent_owned_delta,
   }));
 }
 

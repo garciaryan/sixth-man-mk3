@@ -13,6 +13,8 @@ export type Team = { teamKey: string; name: string; managerGuids: string[]; logo
 export type Player = {
   playerKey: string; name: string; nbaTeam: string; positions: string[]; injuryStatus: string | null; ownerTeamKey: string | null;
   headshotUrl: string | null;
+  pctOwned: number | null; // % rostered across Yahoo leagues
+  pctOwnedDelta: number | null; // its change this week, in percentage points
 };
 export type User = { guid: string; name: string; teamKey: string | null; checkedAt: number };
 export type UserLeague = { leagueKey: string; name: string; season: string; scoringType: string };
@@ -96,10 +98,14 @@ const playerList = (json: Obj): any[] => items(sub(json.fantasy_content.league).
 // Yahoo's roster-slot positions that aren't real basketball positions.
 const NOT_POSITIONS = new Set(["Util", "IL", "IL+", "BN"]);
 
+/** A finite number from Yahoo's number-or-string values, else null. */
+const num = (v: unknown): number | null => (v === undefined || v === null || v === "" ? null : Number.isFinite(Number(v)) ? Number(v) : null);
+
 export function parsePlayers(json: Obj): Player[] {
   return playerList(json).map((p) => {
     const f = merge(p[0]);
     const own = sub(p).ownership ?? {};
+    const pct = merge(sub(p).percent_owned);
     return {
       playerKey: String(f.player_key),
       name: String(f.name?.full ?? ""),
@@ -108,6 +114,8 @@ export function parsePlayers(json: Obj): Player[] {
       injuryStatus: f.status ? String(f.status) : null,
       ownerTeamKey: own.ownership_type === "team" && own.owner_team_key ? String(own.owner_team_key) : null,
       headshotUrl: f.headshot?.url ? String(f.headshot.url) : f.image_url ? String(f.image_url) : null,
+      pctOwned: num(pct.value),
+      pctOwnedDelta: num(pct.delta),
     };
   });
 }

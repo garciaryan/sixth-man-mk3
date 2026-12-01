@@ -14,7 +14,7 @@ test("compare keys: 2 to 4 distinct players", () => {
 });
 
 const NOW = new Date("2026-11-05T15:00:00Z"); // yesterday 2026-11-04
-const P = (key: string): Player => ({ playerKey: key, name: key.toUpperCase(), nbaTeam: "X", positions: ["C"], injuryStatus: null, ownerTeamKey: null, headshotUrl: null });
+const P = (key: string): Player => ({ playerKey: key, name: key.toUpperCase(), nbaTeam: "X", positions: ["C"], injuryStatus: null, ownerTeamKey: null, headshotUrl: null, pctOwned: null, pctOwnedDelta: null });
 const g = (date: string, pts: number, to: number): GameRow => ({ date, stats: { "12": pts, "19": to } });
 const games = new Map<string, GameRow[]>([
   ["a", [g("2026-10-21", 30, 5), g("2026-11-03", 20, 4)]],

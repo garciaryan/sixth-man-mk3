@@ -44,8 +44,10 @@ test("players with positions, injury and owner", () => {
   assert.equal(ps.length, 2);
   assert.deepEqual(ps[0], {
     playerKey: "466.p.6583", name: "Luka Doncic", nbaTeam: "LAL", positions: ["PG", "SG", "G"], injuryStatus: null,
-    ownerTeamKey: "466.l.1001.t.3", headshotUrl: "https://s.yimg.com/x/6583.png",
+    ownerTeamKey: "466.l.1001.t.3", headshotUrl: "https://s.yimg.com/x/6583.png", pctOwned: 69, pctOwnedDelta: -1,
   });
+  assert.equal(ps[1].pctOwned, null);
+  assert.equal(ps[1].pctOwnedDelta, null);
   assert.equal(ps[1].headshotUrl, null);
   assert.equal(ps[1].injuryStatus, "GTD");
   assert.equal(ps[1].ownerTeamKey, null);

@@ -36,6 +36,8 @@ CREATE TABLE watched (
   guid TEXT NOT NULL, player_key TEXT NOT NULL, added_at INTEGER NOT NULL, -- ms epoch
   PRIMARY KEY (guid, player_key)
 );`,
+  `ALTER TABLE players ADD COLUMN percent_owned REAL;
+ALTER TABLE players ADD COLUMN percent_owned_delta REAL;`,
 ];
 
 export function migrate(db: DatabaseSync, steps: string[]): number {

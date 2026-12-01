@@ -26,7 +26,7 @@ test("getAllPlayers pages taken and available players until a short page", async
   const ps = await getAllPlayers(s.client, "466.l.1");
   assert.equal(ps.length, 35 + 53);
   assert.equal(s.paths.length, 2 + 3);
-  assert.equal(s.paths[0], "/league/466.l.1/players;status=T;start=0;count=25;out=ownership");
+  assert.equal(s.paths[0], "/league/466.l.1/players;status=T;start=0;count=25;out=percent_owned,ownership");
 });
 
 test("getAllPlayers stops on an empty page", async () => {

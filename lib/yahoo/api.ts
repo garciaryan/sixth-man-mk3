@@ -30,7 +30,7 @@ export async function getAllPlayers(client: Getter, leagueKey: string): Promise<
   const byKey = new Map<string, Player>();
   for (const status of ["T", "A"]) {
     for (let start = 0; ; start += PAGE) {
-      const page = parsePlayers((await client.get(`/league/${leagueKey}/players;status=${status};start=${start};count=${PAGE};out=ownership`)) as Json);
+      const page = parsePlayers((await client.get(`/league/${leagueKey}/players;status=${status};start=${start};count=${PAGE};out=percent_owned,ownership`)) as Json);
       for (const p of page) byKey.set(p.playerKey, p);
       if (page.length < PAGE) break;
     }

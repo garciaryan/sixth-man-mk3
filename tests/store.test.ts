@@ -50,11 +50,11 @@ test("league, teams, players and users round-trip", () => {
   assert.deepEqual(getLeague(db), league);
   saveTeams(db, [{ teamKey: "466.l.1.t.1", name: "Team A", managerGuids: ["G1"], logoUrl: "https://x.test/a.jpg" }]);
   assert.deepEqual(getTeams(db), [{ teamKey: "466.l.1.t.1", name: "Team A", managerGuids: ["G1"], logoUrl: "https://x.test/a.jpg" }]);
-  const p = { playerKey: "466.p.1", name: "A B", nbaTeam: "LAL", positions: ["PG", "G"], injuryStatus: null, ownerTeamKey: null, headshotUrl: "https://s.yimg.com/x/1.png" };
+  const p = { playerKey: "466.p.1", name: "A B", nbaTeam: "LAL", positions: ["PG", "G"], injuryStatus: null, ownerTeamKey: null, headshotUrl: "https://s.yimg.com/x/1.png", pctOwned: 42.5, pctOwnedDelta: 3 };
   savePlayers(db, [p]);
   assert.deepEqual(getPlayers(db), [p]);
-  savePlayers(db, [{ ...p, ownerTeamKey: "466.l.1.t.1", headshotUrl: null }]);
-  assert.deepEqual(getPlayers(db), [{ ...p, ownerTeamKey: "466.l.1.t.1", headshotUrl: null }]);
+  savePlayers(db, [{ ...p, ownerTeamKey: "466.l.1.t.1", headshotUrl: null, pctOwned: null, pctOwnedDelta: null }]);
+  assert.deepEqual(getPlayers(db), [{ ...p, ownerTeamKey: "466.l.1.t.1", headshotUrl: null, pctOwned: null, pctOwnedDelta: null }]);
   upsertUser(db, { guid: "G1", name: "Ryan", teamKey: "466.l.1.t.1", checkedAt: 5 });
   assert.deepEqual(getUser(db, "G1"), { guid: "G1", name: "Ryan", teamKey: "466.l.1.t.1", checkedAt: 5 });
   assert.equal(getUser(db, "nope"), null);
