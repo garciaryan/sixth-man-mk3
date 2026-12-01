@@ -29,11 +29,13 @@ export function PlayerTable(props: {
   // On phones the sorted stat is the row's headline number; sorting by name falls back to FP/G.
   const headKey = props.columns.some((c) => c.key === props.sort) ? props.sort : "fptsPerGame";
   const headCol = props.columns.find((c) => c.key === headKey);
-  let keyCols = props.columns.filter((c) => !c.stat && c.key !== headKey);
+  // Phones leave GP out, unless it is the sort and so the headline number.
+  const listCols = props.columns.filter((c) => c.key !== "gp" && c.key !== headKey);
+  let keyCols = listCols.filter((c) => !c.stat);
   // The % rostered trend rides along after % Rost on phones rather than taking its own slot.
   const trendInline = keyCols.some((c) => c.key === "pctOwned") && keyCols.some((c) => c.key === "pctDelta");
   if (trendInline) keyCols = keyCols.filter((c) => c.key !== "pctDelta");
-  const statCols = props.columns.filter((c) => c.stat && c.key !== headKey);
+  const statCols = listCols.filter((c) => c.stat);
   const pickBox = (r: TableRow) => (
     <input
       type="checkbox" aria-label={`Compare ${r.name}`} checked={picked.includes(r.playerKey)}
@@ -66,7 +68,10 @@ export function PlayerTable(props: {
           <label>Sort
             <select value={props.sort} onChange={(e) => sortBy(e.target.value)}>
               <option value="name">Player</option>
-              {props.columns.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+              {/* GP is left off phones; it stays listed only if a link already sorted by it, so the picker isn't wrong. */}
+              {props.columns.filter((c) => c.key !== "gp" || props.sort === "gp").map((c) => (
+                <option key={c.key} value={c.key}>{c.label}</option>
+              ))}
             </select>
           </label>
           <a className="list-dir" href={props.sortHref[props.sort]} aria-label={`${dirText}. Reverse the order.`}>
