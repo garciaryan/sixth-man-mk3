@@ -5,7 +5,7 @@ import { WatchStar } from "./WatchStar.tsx";
 
 export type TableColumn = { key: string; label: string; title?: string; stat?: boolean };
 export type TableRow = {
-  rank: number; playerKey: string; name: string; headshotUrl: string | null; watched: boolean; meta: string; injury: string | null; owner: string;
+  rank: number; playerKey: string; name: string; headshotUrl: string | null; watched: boolean; meta: string; injury: string | null;
   cells: Record<string, ReactNode>;
 };
 
@@ -45,7 +45,6 @@ export function PlayerTable(props: {
               <th aria-label="Compare" />
               <th className="num">#</th>
               <th><a href={props.sortHref.name}>Player{arrow("name")}</a></th>
-              <th className="col-stat">Owner</th>
               {props.columns.map((c) => (
                 <th key={c.key} className={`num${c.stat ? " col-stat" : ""}`} title={c.title}>
                   <a href={props.sortHref[c.key]}>{c.label}{arrow(c.key)}</a>
@@ -75,7 +74,6 @@ export function PlayerTable(props: {
                     </div>
                   </div>
                 </td>
-                <td className="col-stat" style={{ fontSize: "0.85rem" }}>{r.owner}</td>
                 {props.columns.map((c) => (
                   <td key={c.key} className={`num${c.stat ? " col-stat" : ""}`}>{r.cells[c.key]}</td>
                 ))}

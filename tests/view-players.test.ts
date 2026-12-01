@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsePlayersQuery, buildRows, formSortFields, type PlayersQuery } from "../lib/view/players.ts";
+import { parsePlayersQuery, buildRows, formSortFields, playerOwner, type PlayersQuery } from "../lib/view/players.ts";
 import type { GameRow } from "../lib/scoring.ts";
 import type { Player } from "../lib/yahoo/parse.ts";
 
@@ -38,8 +38,6 @@ test("query defaults and bad values fall back", () => {
 test("default ranking is FP/G descending with ranks 1..n", () => {
   const rows = buildRows(input, q());
   assert.deepEqual(rows.map((r) => [r.rank, r.playerKey]), [[1, "b"], [2, "a"], [3, "c"]]);
-  assert.equal(rows[0].ownerName, "Free agent");
-  assert.equal(rows[1].ownerName, "Garcia Guards");
 });
 
 test("rows carry the player's headshot", () => {
@@ -129,4 +127,10 @@ test("the filter form carries the sort only when the URL chose one, so each list
   assert.deepEqual(formSortFields(new URLSearchParams("owner=fa&sort=gp&dir=asc")), [["sort", "gp"], ["dir", "asc"]]);
   assert.deepEqual(formSortFields(new URLSearchParams("owner=fa&sort=pctDelta")), [["sort", "pctDelta"]]);
   assert.deepEqual(formSortFields(new URLSearchParams("sort=evil")), []);
+});
+
+test("a player's owner is their team, or nobody for free agents and unknown teams", () => {
+  assert.equal(playerOwner(players[0], teams)?.name, "Garcia Guards");
+  assert.equal(playerOwner(players[1], teams), null);
+  assert.equal(playerOwner({ ...players[0], ownerTeamKey: "t.99" }, teams), null);
 });

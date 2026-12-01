@@ -18,7 +18,7 @@ export type PlayersQuery = {
 
 export type PlayerRow = {
   rank: number; playerKey: string; name: string; nbaTeam: string; positions: string[]; injuryStatus: string | null;
-  headshotUrl: string | null; ownerName: string; agg: Aggregate; watched: boolean;
+  headshotUrl: string | null; agg: Aggregate; watched: boolean;
   pctOwned: number | null; pctOwnedDelta: number | null;
 };
 
@@ -56,6 +56,11 @@ export function formSortFields(sp: URLSearchParams): [string, string][] {
   return out;
 }
 
+/** The league team that rosters a player, or null (free agent, or a team we don't know). */
+export function playerOwner(player: Player, teams: Team[]): Team | null {
+  return teams.find((t) => t.teamKey === player.ownerTeamKey) ?? null;
+}
+
 function sortValue(row: PlayerRow, sort: string): number | string | null {
   if (sort === "name") return row.name.toLowerCase();
   if (sort === "gp") return row.agg.gp;
@@ -73,7 +78,6 @@ export function buildRows(
   },
   q: PlayersQuery,
 ): PlayerRow[] {
-  const teamName = new Map(input.teams.map((t) => [t.teamKey, t.name]));
   const needle = q.q.toLowerCase();
   const rows: PlayerRow[] = [];
   for (const p of input.players) {
@@ -88,7 +92,7 @@ export function buildRows(
     if (agg.gp < q.minGp) continue;
     rows.push({
       rank: 0, playerKey: p.playerKey, name: p.name, nbaTeam: p.nbaTeam, positions: p.positions, injuryStatus: p.injuryStatus,
-      headshotUrl: p.headshotUrl, pctOwned: p.pctOwned, pctOwnedDelta: p.pctOwnedDelta, watched: input.watched.has(p.playerKey), ownerName: p.ownerTeamKey ? teamName.get(p.ownerTeamKey) ?? "Another team" : "Free agent", agg,
+      headshotUrl: p.headshotUrl, pctOwned: p.pctOwned, pctOwnedDelta: p.pctOwnedDelta, watched: input.watched.has(p.playerKey), agg,
     });
   }
   const sign = q.dir === "asc" ? 1 : -1;

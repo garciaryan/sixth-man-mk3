@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getGames } from "@/lib/store.ts";
 import { WINDOWS, WINDOW_LABELS, windowRange, yesterday } from "@/lib/dates.ts";
 import { aggregate } from "@/lib/scoring.ts";
-import { gameLogRows } from "@/lib/view/players.ts";
+import { gameLogRows, playerOwner } from "@/lib/view/players.ts";
 import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts";
 import { fmt, fmtDate } from "@/lib/format.ts";
 import { Headshot } from "@/components/Headshot.tsx";
@@ -19,7 +19,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
   const now = new Date();
   const games = getGames(db, [key], league.startDate, yesterday(now)).get(key) ?? [];
   const cats = scoringCategories(league);
-  const owner = player.ownerTeamKey ? teams.find((t) => t.teamKey === player.ownerTeamKey)?.name ?? "Another team" : "Free agent";
+  const owner = playerOwner(player, teams);
 
   return (
     <main className="page">
@@ -31,7 +31,13 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
             <WatchStar playerKey={player.playerKey} name={player.name} initial={watched.has(player.playerKey)} />
             {player.injuryStatus && <span className="badge">{player.injuryStatus}</span>}
           </h1>
-          <p className="muted" style={{ margin: "4px 0 0" }}>{player.nbaTeam} · {player.positions.join(", ")} · {owner}</p>
+          <p className="muted" style={{ margin: "4px 0 0" }}>{player.nbaTeam} · {player.positions.join(", ")}</p>
+          {owner && (
+            <a className="owner-line" href={`/players?owner=${encodeURIComponent(owner.teamKey)}`}>
+              {owner.logoUrl && <img src={owner.logoUrl} alt="" width={20} height={20} />}
+              {owner.name}
+            </a>
+          )}
         </div>
       </div>
 

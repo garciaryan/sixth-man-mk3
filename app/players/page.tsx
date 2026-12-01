@@ -91,7 +91,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
         dir={q.dir}
         window={q.window}
         rows={rows.map((r) => ({
-          rank: r.rank, playerKey: r.playerKey, name: r.name, headshotUrl: r.headshotUrl, watched: r.watched, injury: r.injuryStatus, owner: r.ownerName,
+          rank: r.rank, playerKey: r.playerKey, name: r.name, headshotUrl: r.headshotUrl, watched: r.watched, injury: r.injuryStatus,
           meta: `${r.nbaTeam} · ${r.positions.join(", ")}`,
           cells: Object.fromEntries([
             ["gp", String(r.agg.gp)],
