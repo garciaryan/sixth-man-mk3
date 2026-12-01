@@ -1,0 +1,22 @@
+{ "_handmade": true, "fantasy_content": { "league": [ { "league_key": "466.l.1001" }, { "transactions": {
+  "0": { "transaction": [
+    { "transaction_key": "466.l.1001.tr.105", "transaction_id": "105", "type": "trade", "status": "proposed", "timestamp": "1800000500" },
+    { "players": { "0": { "player": [ [ { "player_key": "466.p.6583" }, { "name": { "full": "Luka Doncic" } } ],
+      { "transaction_data": { "type": "trade", "source_type": "team", "source_team_key": "466.l.1001.t.3", "destination_type": "team", "destination_team_key": "466.l.1001.t.1" } } ] }, "count": 1 } } ] },
+  "1": { "transaction": [
+    { "transaction_key": "466.l.1001.tr.104", "transaction_id": "104", "type": "trade", "status": "successful", "timestamp": "1800000400" },
+    { "players": { "0": { "player": [ [ { "player_key": "466.p.7001" }, { "name": { "full": "Trade Guy" } } ],
+      { "transaction_data": { "type": "trade", "source_type": "team", "source_team_key": "466.l.1001.t.1", "destination_type": "team", "destination_team_key": "466.l.1001.t.2" } } ] }, "count": 1 } } ] },
+  "2": { "transaction": [
+    { "transaction_key": "466.l.1001.tr.103", "transaction_id": "103", "type": "add/drop", "status": "successful", "timestamp": "1800000300" },
+    { "players": {
+      "0": { "player": [ [ { "player_key": "466.p.5352" }, { "name": { "full": "Nikola Jokic" } } ],
+        { "transaction_data": [ { "type": "add", "source_type": "freeagents", "destination_type": "team", "destination_team_key": "466.l.1001.t.3" } ] } ] },
+      "1": { "player": [ [ { "player_key": "466.p.6583" }, { "name": { "full": "Luka Doncic" } } ],
+        { "transaction_data": { "type": "drop", "source_type": "team", "source_team_key": "466.l.1001.t.3", "destination_type": "waivers" } } ] },
+      "count": 2 } } ] },
+  "3": { "transaction": [
+    { "transaction_key": "466.l.1001.tr.102", "transaction_id": "102", "type": "drop", "status": "successful", "timestamp": "1800000200" },
+    { "players": { "0": { "player": [ [ { "player_key": "466.p.9999" }, { "name": { "full": "Not Ours" } } ],
+      { "transaction_data": { "type": "drop", "source_type": "team", "source_team_key": "466.l.1001.t.2", "destination_type": "waivers" } } ] }, "count": 1 } } ] },
+  "count": 4 } } ] } }

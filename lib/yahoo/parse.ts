@@ -20,6 +20,10 @@ export type Player = {
 export type User = { guid: string; name: string; teamKey: string | null; checkedAt: number };
 export type UserLeague = { leagueKey: string; name: string; season: string; scoringType: string };
 export type PlayerStatRow = { playerKey: string; stats: StatMap };
+/** Where one player went in a league move: a team, or nobody (waivers, free agents). */
+export type OwnerChange = { playerKey: string; ownerTeamKey: string | null };
+/** One league transaction (add, drop, add/drop, trade). `status` is "successful" once Yahoo has completed it. */
+export type Move = { id: number; type: string; status: string; at: number /* ms */; changes: OwnerChange[] };
 
 type Obj = Record<string, any>;
 
@@ -152,4 +156,20 @@ export function parsePlayerPoints(json: Obj): Record<string, number> {
     if (total !== undefined) out[String(merge(p[0]).player_key)] = Number(total);
   }
   return out;
+}
+
+/** The league's transactions, in Yahoo's order (newest first). A player's `transaction_data` is an object on some moves
+ * and a one-item array on others (the add half of an add/drop), so both are read. */
+export function parseTransactions(json: Obj): Move[] {
+  return items(sub(json.fantasy_content?.league).transactions).map(({ transaction }) => {
+    const head = merge(transaction?.[0]);
+    const changes = items(sub(transaction).players).map(({ player }) => {
+      const data = merge(sub(player).transaction_data);
+      return {
+        playerKey: String(merge(player?.[0]).player_key),
+        ownerTeamKey: data.destination_type === "team" && data.destination_team_key ? String(data.destination_team_key) : null,
+      };
+    });
+    return { id: Number(head.transaction_id), type: String(head.type ?? ""), status: String(head.status ?? ""), at: Number(head.timestamp) * 1000, changes };
+  });
 }

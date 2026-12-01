@@ -30,4 +30,5 @@ save("league-players", players);
 const keys = parsePlayers(players as Record<string, any>).map((p) => p.playerKey).join(",");
 save("player-stats-date", await client.get(`/league/${leagueKey}/players;player_keys=${keys}/stats;type=date;date=${date}`));
 save("player-points-season", await client.get(`/league/${leagueKey}/players;player_keys=${keys}/stats;type=season`));
+save("league-transactions", await client.get(`/league/${leagueKey}/transactions;types=add,drop,trade;start=0;count=25`));
 console.log("Now run npm test: the cross-check compares our points with Yahoo's.");

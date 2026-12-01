@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  parseUserLeagues, parseUserTeams, parseSettings, parseTeams, parsePlayers, parsePlayerStats, parseDateStats, parsePlayerPoints,
+  parseUserLeagues, parseUserTeams, parseSettings, parseTeams, parsePlayers, parsePlayerStats, parseDateStats, parsePlayerPoints, parseTransactions,
 } from "../lib/yahoo/parse.ts";
 import { fantasyPoints } from "../lib/scoring.ts";
 import { fixture } from "./helpers/fixtures.ts";
@@ -92,4 +92,21 @@ test("cross-check: our points match Yahoo's for the league's scoring", (t) => {
   for (const r of ours) {
     assert.ok(Math.abs(fantasyPoints(r.stats, mods) - yahoo[r.playerKey]) < 0.01, r.playerKey);
   }
+});
+
+test("transactions become moves, newest first, with each player's new owner", () => {
+  const moves = parseTransactions(fixture("league-transactions"));
+  assert.deepEqual(moves.map((m) => [m.id, m.type, m.status, m.at]), [
+    [105, "trade", "proposed", 1800000500000], [104, "trade", "successful", 1800000400000],
+    [103, "add/drop", "successful", 1800000300000], [102, "drop", "successful", 1800000200000],
+  ]);
+  assert.deepEqual(moves[2].changes, [
+    { playerKey: "466.p.5352", ownerTeamKey: "466.l.1001.t.3" }, // transaction_data as an array
+    { playerKey: "466.p.6583", ownerTeamKey: null }, // dropped to waivers, transaction_data as an object
+  ]);
+  assert.deepEqual(moves[1].changes, [{ playerKey: "466.p.7001", ownerTeamKey: "466.l.1001.t.2" }]);
+});
+
+test("an empty transactions list has no moves", () => {
+  assert.deepEqual(parseTransactions({ fantasy_content: { league: [{}, { transactions: { count: 0 } }] } }), []);
 });
