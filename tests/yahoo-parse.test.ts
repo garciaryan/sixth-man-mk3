@@ -44,11 +44,19 @@ test("players with positions, injury and owner", () => {
   assert.equal(ps.length, 2);
   assert.deepEqual(ps[0], {
     playerKey: "466.p.6583", name: "Luka Doncic", nbaTeam: "LAL", positions: ["PG", "SG", "G"], injuryStatus: null,
-    ownerTeamKey: "466.l.1001.t.3",
+    ownerTeamKey: "466.l.1001.t.3", headshotUrl: "https://s.yimg.com/x/6583.png",
   });
+  assert.equal(ps[1].headshotUrl, null);
   assert.equal(ps[1].injuryStatus, "GTD");
   assert.equal(ps[1].ownerTeamKey, null);
   assert.deepEqual(ps[1].positions, ["C"]);
+});
+
+test("players fall back to image_url when there is no headshot", () => {
+  const json = fixture("league-players");
+  const meta = json.fantasy_content.league[1].players["1"].player[0];
+  meta.push({ image_url: "https://s.yimg.com/x/5352.png" });
+  assert.equal(parsePlayers(json)[1].headshotUrl, "https://s.yimg.com/x/5352.png");
 });
 
 test("date stats: '-' and '' become 0, fractions are skipped", () => {

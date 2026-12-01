@@ -12,6 +12,7 @@ export type LeagueSettings = {
 export type Team = { teamKey: string; name: string; managerGuids: string[] };
 export type Player = {
   playerKey: string; name: string; nbaTeam: string; positions: string[]; injuryStatus: string | null; ownerTeamKey: string | null;
+  headshotUrl: string | null;
 };
 export type User = { guid: string; name: string; teamKey: string | null; checkedAt: number };
 export type UserLeague = { leagueKey: string; name: string; season: string; scoringType: string };
@@ -105,6 +106,7 @@ export function parsePlayers(json: Obj): Player[] {
       positions: items(f.eligible_positions).map((e) => String(e.position)).filter((pos) => !NOT_POSITIONS.has(pos)),
       injuryStatus: f.status ? String(f.status) : null,
       ownerTeamKey: own.ownership_type === "team" && own.owner_team_key ? String(own.owner_team_key) : null,
+      headshotUrl: f.headshot?.url ? String(f.headshot.url) : f.image_url ? String(f.image_url) : null,
     };
   });
 }

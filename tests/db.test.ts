@@ -12,3 +12,11 @@ test("migrating twice leaves the schema at the latest version", () => {
     assert.ok(tables.includes(t), `missing table ${t}`);
   }
 });
+
+test("existing players survive the headshot migration with no headshot", () => {
+  const db = new DatabaseSync(":memory:");
+  migrate(db, migrations.slice(0, 1));
+  db.prepare("INSERT INTO players (player_key, name, positions_json, updated_at) VALUES ('p1', 'A', '[]', 1)").run();
+  migrate(db, migrations);
+  assert.deepEqual({ ...db.prepare("SELECT player_key, headshot_url FROM players").get() }, { player_key: "p1", headshot_url: null });
+});

@@ -50,10 +50,11 @@ test("league, teams, players and users round-trip", () => {
   assert.deepEqual(getLeague(db), league);
   saveTeams(db, [{ teamKey: "466.l.1.t.1", name: "Team A", managerGuids: ["G1"] }]);
   assert.deepEqual(getTeams(db), [{ teamKey: "466.l.1.t.1", name: "Team A", managerGuids: ["G1"] }]);
-  const p = { playerKey: "466.p.1", name: "A B", nbaTeam: "LAL", positions: ["PG", "G"], injuryStatus: null, ownerTeamKey: null };
+  const p = { playerKey: "466.p.1", name: "A B", nbaTeam: "LAL", positions: ["PG", "G"], injuryStatus: null, ownerTeamKey: null, headshotUrl: "https://s.yimg.com/x/1.png" };
   savePlayers(db, [p]);
-  savePlayers(db, [{ ...p, ownerTeamKey: "466.l.1.t.1" }]);
-  assert.deepEqual(getPlayers(db), [{ ...p, ownerTeamKey: "466.l.1.t.1" }]);
+  assert.deepEqual(getPlayers(db), [p]);
+  savePlayers(db, [{ ...p, ownerTeamKey: "466.l.1.t.1", headshotUrl: null }]);
+  assert.deepEqual(getPlayers(db), [{ ...p, ownerTeamKey: "466.l.1.t.1", headshotUrl: null }]);
   upsertUser(db, { guid: "G1", name: "Ryan", teamKey: "466.l.1.t.1", checkedAt: 5 });
   assert.deepEqual(getUser(db, "G1"), { guid: "G1", name: "Ryan", teamKey: "466.l.1.t.1", checkedAt: 5 });
   assert.equal(getUser(db, "nope"), null);

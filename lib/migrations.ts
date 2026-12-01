@@ -30,6 +30,7 @@ CREATE TABLE sync_runs (
   id INTEGER PRIMARY KEY, started_at INTEGER NOT NULL, finished_at INTEGER,
   status TEXT NOT NULL, dates_synced INTEGER NOT NULL DEFAULT 0, error TEXT
 );`,
+  `ALTER TABLE players ADD COLUMN headshot_url TEXT;`,
 ];
 
 export function migrate(db: DatabaseSync, steps: string[]): number {
