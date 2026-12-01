@@ -1,12 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Headshot } from "./Headshot.tsx";
 import { WatchStar } from "./WatchStar.tsx";
 
 export type TableColumn = { key: string; label: string; title?: string; stat?: boolean };
 export type TableRow = {
   rank: number; playerKey: string; name: string; headshotUrl: string | null; watched: boolean; meta: string; injury: string | null; owner: string;
-  cells: Record<string, string>;
+  cells: Record<string, ReactNode>;
 };
 
 const MAX_COMPARE = 4;

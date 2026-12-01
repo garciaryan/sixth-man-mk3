@@ -2,7 +2,7 @@ import { getGames } from "@/lib/store.ts";
 import { WINDOWS, WINDOW_LABELS, windowRange } from "@/lib/dates.ts";
 import { buildRows, parsePlayersQuery, POSITIONS } from "@/lib/view/players.ts";
 import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts";
-import { fmt } from "@/lib/format.ts";
+import { fmt, fmtTrend } from "@/lib/format.ts";
 import { PlayerTable, type TableColumn } from "@/components/PlayerTable.tsx";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +30,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
   const columns: TableColumn[] = [
     { key: "gp", label: "GP" },
     { key: "fptsPerGame", label: "FP/G" },
+    { key: "pctOwned", label: "% Rost", title: "% rostered across Yahoo leagues, and its change this week" },
     { key: "fpts", label: "FP", stat: true },
     ...cats.map((c) => ({ key: `stat:${c.statId}`, label: c.display, title: `${c.name} per game (×${league.modifiers[c.statId]})`, stat: true })),
   ];
@@ -96,6 +97,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
           cells: Object.fromEntries([
             ["gp", String(r.agg.gp)],
             ["fptsPerGame", fmt(r.agg.fptsPerGame)],
+            ["pctOwned", <PctRostered key="pct" value={r.pctOwned} delta={r.pctOwnedDelta} />],
             ["fpts", r.agg.gp ? fmt(r.agg.fpts) : "—"],
             ...cats.map((c) => [`stat:${c.statId}`, fmt(r.agg.perGame[c.statId] ?? (r.agg.gp ? 0 : null))]),
           ]),
@@ -103,4 +105,10 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
       />
     </main>
   );
+}
+
+function PctRostered({ value, delta }: { value: number | null; delta: number | null }) {
+  if (value === null) return <>—</>;
+  const t = fmtTrend(delta);
+  return <>{fmt(value, 0)}%{t.dir && <span className={`trend ${t.dir}`}> {t.text}</span>}</>;
 }

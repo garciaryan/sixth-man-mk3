@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { homeHref, isCurrent, navModel } from "../lib/view/nav.ts";
+import { currentHref, homeHref, isCurrent, navModel } from "../lib/view/nav.ts";
 import type { Player, Team } from "../lib/yahoo/parse.ts";
 
 const T = (key: string, name: string, logoUrl: string | null = null): Team => ({ teamKey: key, name, managerGuids: [], logoUrl });
@@ -17,6 +17,7 @@ test("my team comes first, with counts, under my team's header", () => {
     ["My team", "/players?owner=mine", 2],
     ["Watched", "/players?owner=watched", 2],
     ["Free agents", "/players?owner=fa", 3],
+    ["Trending", "/players?owner=fa&sort=pctDelta", null],
     ["All players", "/players", null],
     ["Injured", "/players?injured=1", null],
   ]);
@@ -56,4 +57,14 @@ test("the current item follows ownership and injured, not window or sort", () =>
 test("home goes to my team when I have one", () => {
   assert.equal(homeHref("t.3"), "/players?owner=mine");
   assert.equal(homeHref(null), "/players");
+});
+
+test("Trending and Free agents never both highlight", () => {
+  const hrefs = navModel({ ...base, myTeamKey: "t.3" }).main.map((i) => i.href);
+  const sp = (s: string) => new URLSearchParams(s);
+  assert.equal(currentHref(hrefs, "/players", sp("owner=fa&sort=pctDelta&window=l7")), "/players?owner=fa&sort=pctDelta");
+  assert.equal(currentHref(hrefs, "/players", sp("owner=fa")), "/players?owner=fa");
+  assert.equal(currentHref(hrefs, "/players", sp("owner=fa&sort=gp")), "/players?owner=fa");
+  assert.equal(currentHref(hrefs, "/players", sp("owner=watched&sort=pctDelta")), "/players?owner=watched");
+  assert.equal(currentHref(hrefs, "/compare", sp("")), null);
 });

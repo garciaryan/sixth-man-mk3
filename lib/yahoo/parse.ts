@@ -105,7 +105,8 @@ export function parsePlayers(json: Obj): Player[] {
   return playerList(json).map((p) => {
     const f = merge(p[0]);
     const own = sub(p).ownership ?? {};
-    const pct = merge(sub(p).percent_owned);
+    const pctBlock = sub(p).percent_owned;
+    const pct = merge(pctBlock);
     return {
       playerKey: String(f.player_key),
       name: String(f.name?.full ?? ""),
@@ -114,7 +115,8 @@ export function parsePlayers(json: Obj): Player[] {
       injuryStatus: f.status ? String(f.status) : null,
       ownerTeamKey: own.ownership_type === "team" && own.owner_team_key ? String(own.owner_team_key) : null,
       headshotUrl: f.headshot?.url ? String(f.headshot.url) : f.image_url ? String(f.image_url) : null,
-      pctOwned: num(pct.value),
+      // Yahoo leaves out `value` for players no league rosters; a present block with no value means 0%.
+      pctOwned: pctBlock ? num(pct.value) ?? 0 : null,
       pctOwnedDelta: num(pct.delta),
     };
   });

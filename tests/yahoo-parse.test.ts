@@ -54,6 +54,14 @@ test("players with positions, injury and owner", () => {
   assert.deepEqual(ps[1].positions, ["C"]);
 });
 
+test("players Yahoo reports with no value are 0% rostered", () => {
+  const json = fixture("league-players");
+  json.fantasy_content.league[1].players["1"].player.splice(1, 0, { percent_owned: [{ coverage_type: "week", week: 7 }, { delta: "0" }] });
+  const p = parsePlayers(json)[1];
+  assert.equal(p.pctOwned, 0);
+  assert.equal(p.pctOwnedDelta, 0);
+});
+
 test("players fall back to image_url when there is no headshot", () => {
   const json = fixture("league-players");
   const meta = json.fantasy_content.league[1].players["1"].player[0];

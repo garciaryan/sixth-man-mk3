@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { isCurrent, type NavItem, type NavModel } from "@/lib/view/nav.ts";
+import { currentHref, type NavItem, type NavModel } from "@/lib/view/nav.ts";
 import { Icon } from "./icons.tsx";
 
 function Logo({ url, name, size }: { url: string | null | undefined; name: string; size: number }) {
@@ -50,10 +50,12 @@ export function DrawerShell({ model, statsThrough, children }: { model: NavModel
     };
   }, [open]);
 
+  const allHrefs = [...model.main, ...model.league, ...model.admin].map((i) => i.href);
+  const current = currentHref(allHrefs, pathname, new URLSearchParams(search.toString()));
   const link = (item: NavItem) => {
-    const current = isCurrent(item.href, pathname, new URLSearchParams(search.toString()));
+    const isOn = item.href === current;
     return (
-      <a key={item.href} href={item.href} className={`drawer-item${current ? " on" : ""}`} aria-current={current ? "page" : undefined}>
+      <a key={item.href} href={item.href} className={`drawer-item${isOn ? " on" : ""}`} aria-current={isOn ? "page" : undefined}>
         {item.icon ? <Icon name={item.icon} /> : <Logo url={item.logoUrl} name={item.label} size={22} />}
         <span className="drawer-label">{item.label}</span>
         {item.count !== null && <span className="drawer-count">{item.count}</span>}
