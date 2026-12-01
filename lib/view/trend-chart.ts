@@ -10,9 +10,13 @@ export type ChartLayout = {
   xTicks: { x: number; label: string }[]; yTicks: { y: number; label: string }[]; zeroY: number;
 };
 
+/** The CSS colour token for the i-th compared player (defined in app/globals.css for both themes). */
+export const seriesColor = (i: number) => `var(--series-${i + 1})`;
+
 const DAY_MS = 86_400_000;
 const dayIndex = (date: string, from: string) => Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / DAY_MS);
 const r1 = (v: number) => Math.round(v * 10) / 10;
+const MIN_TICK_GAP = 56; // px between date labels, enough for "Nov 10"
 
 /** The smallest 1, 2 or 5 × 10^k at least `raw`. */
 function niceStep(raw: number): number {
@@ -43,7 +47,8 @@ export function chartLayout(
   for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) yTicks.push({ y: y(v), label: String(Math.round(v)) });
 
   const xTicks: ChartLayout["xTicks"] = [];
-  for (let d = 0; d <= days; d += 7) {
+  const weeks = Math.max(1, Math.ceil(MIN_TICK_GAP / ((7 * (width - 2 * pad)) / days)));
+  for (let d = 0; d <= days; d += 7 * weeks) {
     const date = addDays(range.from, d);
     xTicks.push({ x: x(date), label: fmtDate(date) });
   }

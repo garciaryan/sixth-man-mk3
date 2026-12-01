@@ -3,6 +3,10 @@ import { WINDOWS, WINDOW_LABELS, isWindowId, yesterday } from "@/lib/dates.ts";
 import { buildCompare, parseCompareKeys } from "@/lib/view/compare.ts";
 import { loadLeagueContext } from "@/lib/view/league-data.ts";
 import { CompareGrid } from "@/components/CompareGrid.tsx";
+import { Headshot } from "@/components/Headshot.tsx";
+import { seriesColor } from "@/lib/view/trend-chart.ts";
+import { TrendChart } from "@/components/TrendChart.tsx";
+import { WindowTable } from "@/components/WindowTable.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +38,20 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
         <p>Not enough players to compare. {back}</p>
       ) : (
         <>
+          <div className="compare-heads">
+            {c.columns.map((p, i) => (
+              <a key={p.playerKey} href={`/player/${p.playerKey}`} className="compare-head">
+                <Headshot url={p.headshotUrl} size={48} />
+                <span>
+                  <span className="swatch" style={{ background: seriesColor(i) }} /><b>{p.name}</b>
+                  {p.injuryStatus && <span className="badge">{p.injuryStatus}</span>}
+                  <span className="muted" style={{ display: "block", fontSize: "0.8rem" }}>{p.nbaTeam} · {p.positions.join(", ")}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+          <TrendChart names={c.columns.map((p) => p.name)} trend={c.trend} range={c.range} />
+          <WindowTable names={c.columns.map((p) => p.name)} rows={c.rows} />
           <nav className="filters" aria-label="Window">
             {WINDOWS.map((w) => (
               <a key={w} href={tab(w)} className={w === window ? "button" : "button secondary"} style={{ padding: "4px 10px" }}>{WINDOW_LABELS[w]}</a>

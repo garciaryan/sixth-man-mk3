@@ -60,3 +60,9 @@ test("weekly date ticks are labelled like 'Oct 20'", () => {
   assert.equal(l.xTicks[1].label, "Oct 27");
   assert.equal(l.xTicks[0].x, size.pad);
 });
+
+test("narrow charts space date ticks two weeks apart so labels don't collide", () => {
+  const l = chartLayout([[]], range, { width: 320, height: 200, pad: 28 });
+  assert.deepEqual(l.xTicks.map((t) => t.label), ["Oct 20", "Nov 3", "Nov 17"]);
+  for (let i = 1; i < l.xTicks.length; i++) assert.ok(l.xTicks[i].x - l.xTicks[i - 1].x >= 56);
+});

@@ -1,10 +1,10 @@
 import type { CompareRow } from "@/lib/view/compare.ts";
 import type { Player } from "@/lib/yahoo/parse.ts";
 import { fmt } from "@/lib/format.ts";
-import { Headshot } from "./Headshot.tsx";
+import { seriesColor } from "@/lib/view/trend-chart.ts";
 
+// FP/G by window (the "fpts" rows) is shown by WindowTable above the chart's details.
 const GROUPS: { id: CompareRow["group"]; title: string; digits: number }[] = [
-  { id: "fpts", title: "Fantasy points per game", digits: 1 },
   { id: "stats", title: "Per game", digits: 1 },
   { id: "points", title: "Fantasy points per game, by stat", digits: 2 },
 ];
@@ -16,9 +16,9 @@ export function CompareGrid({ columns, rows, windowLabel }: { columns: Player[];
         <thead>
           <tr>
             <th />
-            {columns.map((p) => (
+            {columns.map((p, i) => (
               <th key={p.playerKey} className="num" style={{ verticalAlign: "bottom" }}>
-                <Headshot url={p.headshotUrl} size={48} />
+                <span className="swatch" style={{ background: seriesColor(i) }} />
                 <a href={`/player/${p.playerKey}`} style={{ color: "var(--text)", fontSize: "0.95rem" }}>{p.name}</a>
                 {p.injuryStatus && <span className="badge">{p.injuryStatus}</span>}
                 <div className="muted" style={{ fontWeight: 400 }}>{p.nbaTeam} · {p.positions.join(", ")}</div>
@@ -30,7 +30,7 @@ export function CompareGrid({ columns, rows, windowLabel }: { columns: Player[];
           {GROUPS.map((g) => [
             <tr key={g.id}>
               <th colSpan={columns.length + 1} style={{ paddingTop: 16 }}>
-                {g.title}{g.id === "fpts" ? "" : ` · ${windowLabel}`}
+                {g.title} · {windowLabel}
               </th>
             </tr>,
             ...rows.filter((r) => r.group === g.id).map((r) => (
