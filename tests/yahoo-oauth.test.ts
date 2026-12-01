@@ -12,7 +12,7 @@ test("authorize URL carries client, redirect and state, and no scope", () => {
   assert.equal(u.searchParams.get("redirect_uri"), cfg.redirectUri);
   assert.equal(u.searchParams.get("response_type"), "code");
   // No scope: Yahoo then grants the developer app's configured permissions (Fantasy Sports Read, OpenID).
-  // Asking for "openid fspt-r" produced tokens every Fantasy endpoint refused with 403.
+  // "fspt-r" alone gave a token with no GUID, so sign-in couldn't tell who the user was.
   assert.equal(u.searchParams.has("scope"), false);
   assert.equal(u.searchParams.get("state"), "st8");
 });
