@@ -19,7 +19,6 @@ test("my team comes first, with counts, under my team's header", () => {
     ["Free agents", "/players?owner=fa", 3],
     ["Trending", "/players?owner=fa&sort=pctDelta", null],
     ["All players", "/players", null],
-    ["Injured", "/players?injured=1", null],
   ]);
 });
 
@@ -42,13 +41,12 @@ test("settings only for the admin", () => {
   assert.deepEqual(navModel({ ...base, myTeamKey: null, isAdmin: true }).admin.map((i) => i.href), ["/settings"]);
 });
 
-test("the current item follows ownership and injured, not window or sort", () => {
+test("the current item follows ownership, not window or sort", () => {
   const sp = (s: string) => new URLSearchParams(s);
   assert.ok(isCurrent("/players?owner=mine", "/players", sp("owner=mine&window=l7&sort=gp")));
   assert.ok(isCurrent("/players", "/players", sp("window=l14")));
   assert.ok(!isCurrent("/players?owner=fa", "/players", sp("")));
-  assert.ok(!isCurrent("/players?owner=fa", "/players", sp("owner=fa&injured=1")));
-  assert.ok(!isCurrent("/players?injured=1", "/players", sp("owner=fa&injured=1")));
+  assert.ok(isCurrent("/players?owner=fa", "/players", sp("owner=fa&injured=1")), "a stale injured param is ignored");
   assert.ok(isCurrent("/players?owner=all", "/players", sp("")), "owner=all is the same as no owner");
   assert.ok(isCurrent("/settings", "/settings", sp("sync=started")));
   assert.ok(!isCurrent("/players", "/compare", sp("")));

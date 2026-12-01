@@ -75,7 +75,6 @@ td.best { background: var(--best); font-weight: 600; }
   background: var(--warn-bg); color: var(--warn-text); margin-left: 4px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 12px; }
 .filters label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); gap: 2px; }
-.filters label.check { flex-direction: row; align-items: center; gap: 6px; padding-bottom: 8px; }
 input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
   background: var(--surface); color: var(--text); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }

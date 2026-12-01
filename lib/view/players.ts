@@ -13,7 +13,6 @@ export type PlayersQuery = {
   q: string;
   sort: string; // "fptsPerGame" | "fpts" | "gp" | "name" | "pctOwned" | "pctDelta" | "stat:<id>"
   dir: "asc" | "desc";
-  injured: boolean; // only players with an injury status
 };
 
 export type PlayerRow = {
@@ -26,8 +25,8 @@ const SORTS = /^(fptsPerGame|fpts|gp|name|pctOwned|pctDelta|stat:\d+)$/;
 
 export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
   const window = sp.get("window");
-  // Lists a manager curates (their team, watched, injured) show players who haven't played yet, unless asked otherwise.
-  const curated = ["mine", "watched"].includes(sp.get("owner") ?? "") || sp.get("injured") === "1";
+  // Lists a manager curates (their team, watched) show players who haven't played yet, unless asked otherwise.
+  const curated = ["mine", "watched"].includes(sp.get("owner") ?? "");
   const defaultMinGp = curated ? 0 : 1;
   const minGp = Number(sp.get("minGp") ?? defaultMinGp);
   const pos = sp.get("pos");
@@ -41,7 +40,6 @@ export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
     // Free agents lead with what other leagues roster; everything else with production.
     sort: SORTS.test(sort) ? sort : sp.get("owner") === "fa" ? "pctOwned" : "fptsPerGame",
     dir: sp.get("dir") === "asc" ? "asc" : "desc",
-    injured: sp.get("injured") === "1",
   };
 }
 
@@ -85,7 +83,6 @@ export function buildRows(
     if (q.owner === "mine" && (!input.myTeamKey || p.ownerTeamKey !== input.myTeamKey)) continue;
     if (q.owner === "watched" && !input.watched.has(p.playerKey)) continue;
     if (!["all", "fa", "mine", "watched"].includes(q.owner) && p.ownerTeamKey !== q.owner) continue;
-    if (q.injured && !p.injuryStatus) continue;
     if (q.pos && !p.positions.includes(q.pos)) continue;
     if (needle && !p.name.toLowerCase().includes(needle)) continue;
     const agg = aggregate(input.games.get(p.playerKey) ?? [], input.range, input.modifiers);

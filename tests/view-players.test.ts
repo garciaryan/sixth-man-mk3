@@ -25,7 +25,7 @@ const input = { players, games, modifiers: mods, teams, myTeamKey: "t.1", range,
 const q = (over: Partial<PlayersQuery> = {}) => ({ ...parsePlayersQuery(new URLSearchParams()), ...over });
 
 test("query defaults and bad values fall back", () => {
-  assert.deepEqual(parsePlayersQuery(new URLSearchParams()), { window: "season", owner: "all", pos: null, minGp: 1, q: "", sort: "fptsPerGame", dir: "desc", injured: false });
+  assert.deepEqual(parsePlayersQuery(new URLSearchParams()), { window: "season", owner: "all", pos: null, minGp: 1, q: "", sort: "fptsPerGame", dir: "desc" });
   const bad = parsePlayersQuery(new URLSearchParams("window=bogus&minGp=-3&dir=sideways&sort=evil&pos=QB"));
   assert.equal(bad.window, "season");
   assert.equal(bad.minGp, 1);
@@ -72,10 +72,6 @@ test("sorting by name, games and a stat", () => {
   assert.deepEqual(buildRows(input, q({ sort: "stat:12", dir: "asc" })).map((r) => r.playerKey), ["c", "a", "b"]);
 });
 
-test("injured=1 turns on the injured filter", () => {
-  assert.equal(parsePlayersQuery(new URLSearchParams("injured=1")).injured, true);
-  assert.equal(parsePlayersQuery(new URLSearchParams("injured=yes")).injured, false);
-});
 
 test("owner=watched keeps only the manager's watched players", () => {
   const rows = buildRows({ ...input, watched: new Set(["a", "c"]) }, q({ owner: "watched" }));
@@ -90,16 +86,11 @@ test("rows say whether the player is watched", () => {
   assert.equal(rows.find((r) => r.playerKey === "a")!.watched, false);
 });
 
-test("injured keeps only players with a status, and combines with ownership", () => {
-  const hurt = players.map((p) => (p.playerKey === "b" || p.playerKey === "a" ? { ...p, injuryStatus: "GTD" } : p));
-  assert.deepEqual(buildRows({ ...input, players: hurt }, q({ injured: true })).map((r) => r.playerKey), ["b", "a"]);
-  assert.deepEqual(buildRows({ ...input, players: hurt }, q({ injured: true, owner: "fa" })).map((r) => r.playerKey), ["b"]);
-});
 
-test("watched, my team and injured lists include players with no games unless Min GP is set", () => {
+test("watched and my team lists include players with no games unless Min GP is set", () => {
   assert.equal(parsePlayersQuery(new URLSearchParams("owner=watched")).minGp, 0);
   assert.equal(parsePlayersQuery(new URLSearchParams("owner=mine")).minGp, 0);
-  assert.equal(parsePlayersQuery(new URLSearchParams("injured=1")).minGp, 0);
+  assert.equal(parsePlayersQuery(new URLSearchParams("injured=1")).minGp, 1);
   assert.equal(parsePlayersQuery(new URLSearchParams("owner=watched&minGp=2")).minGp, 2);
   assert.equal(parsePlayersQuery(new URLSearchParams("owner=fa")).minGp, 1);
   const rows = buildRows({ ...input, watched: new Set(["a", "d"]) }, parsePlayersQuery(new URLSearchParams("owner=watched")));

@@ -1,7 +1,7 @@
 // What the drawer shows and which item is current. Pure.
 import type { Player, Team } from "../yahoo/parse.ts";
 
-export type NavIcon = "team" | "star" | "plus" | "trend" | "list" | "injury" | "settings";
+export type NavIcon = "team" | "star" | "plus" | "trend" | "list" | "settings";
 export type NavItem = { label: string; href: string; icon: NavIcon | null; count: number | null; logoUrl?: string | null };
 export type NavModel = { header: { title: string; subtitle: string; logoUrl: string | null }; main: NavItem[]; league: NavItem[]; admin: NavItem[] };
 
@@ -23,7 +23,6 @@ export function navModel(input: {
     { label: "Free agents", href: ownerHref("fa"), icon: "plus", count: count(null) },
     { label: "Trending", href: `${ownerHref("fa")}&sort=pctDelta`, icon: "trend", count: null },
     { label: "All players", href: "/players", icon: "list", count: null },
-    { label: "Injured", href: "/players?injured=1", icon: "injury", count: null },
   ];
   const league = input.teams
     .filter((t) => t.teamKey !== mine?.teamKey)
@@ -36,14 +35,13 @@ export function navModel(input: {
   };
 }
 
-/** Same page and the same list (ownership + injured); window, sort and other filters don't change the current item. */
+/** Same page and the same list (ownership); window, sort and other filters don't change the current item. */
 export function isCurrent(href: string, pathname: string, search: URLSearchParams): boolean {
   const target = new URL(href, "http://x");
   if (target.pathname !== pathname) return false;
   if (pathname !== "/players") return true;
   const owner = (sp: URLSearchParams) => (sp.get("owner") || "all");
-  const injured = (sp: URLSearchParams) => sp.get("injured") === "1";
-  return owner(target.searchParams) === owner(search) && injured(target.searchParams) === injured(search);
+  return owner(target.searchParams) === owner(search);
 }
 
 /** The one drawer item to highlight: among items for the current list, the one whose sort matches (Trending), else

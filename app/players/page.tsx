@@ -76,9 +76,6 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
         <label>Search
           <input name="q" type="search" defaultValue={q.q} placeholder="Player name" />
         </label>
-        <label className="check">
-          <input name="injured" type="checkbox" value="1" defaultChecked={q.injured} /> Injured only
-        </label>
         {formSortFields(sp).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
         <button className="button">Apply</button>
       </form>
