@@ -1,0 +1,51 @@
+// Geometry for the compare trend chart: SVG coordinates for each player's games and rolling line, plus axis ticks. Pure.
+import { addDays } from "../dates.ts";
+import { fmtDate } from "../format.ts";
+import type { TrendPoint } from "./compare.ts";
+
+export type ChartDot = { x: number; y: number; date: string; fpts: number; rolling: number };
+export type ChartSeries = { line: string; dots: ChartDot[] };
+export type ChartLayout = {
+  width: number; height: number; series: ChartSeries[];
+  xTicks: { x: number; label: string }[]; yTicks: { y: number; label: string }[]; zeroY: number;
+};
+
+const DAY_MS = 86_400_000;
+const dayIndex = (date: string, from: string) => Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / DAY_MS);
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** The smallest 1, 2 or 5 × 10^k at least `raw`. */
+function niceStep(raw: number): number {
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw)!;
+}
+
+/** Lines plot the rolling average; dots plot each game. y spans min(0, lowest game) to the highest game. */
+export function chartLayout(
+  trend: TrendPoint[][], range: { from: string; to: string }, size: { width: number; height: number; pad: number },
+): ChartLayout {
+  const { width, height, pad } = size;
+  const days = Math.max(1, dayIndex(range.to, range.from));
+  const all = trend.flat().map((p) => p.fpts);
+  const lo = Math.min(0, ...all);
+  const hi = all.length && Math.max(...all) > lo ? Math.max(...all) : lo + 10;
+  const x = (date: string) => r1(pad + (dayIndex(date, range.from) / days) * (width - 2 * pad));
+  const y = (v: number) => r1(pad + ((hi - v) / (hi - lo)) * (height - 2 * pad));
+
+  const series = trend.map((points) => {
+    const dots = points.map((p) => ({ x: x(p.date), y: y(p.fpts), date: p.date, fpts: p.fpts, rolling: p.rolling }));
+    const line = points.length < 2 ? "" : points.map((p, i) => `${i ? "L" : "M"}${x(p.date)},${y(p.rolling)}`).join("");
+    return { line, dots };
+  });
+
+  const step = niceStep((hi - lo) / 4);
+  const yTicks: ChartLayout["yTicks"] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) yTicks.push({ y: y(v), label: String(Math.round(v)) });
+
+  const xTicks: ChartLayout["xTicks"] = [];
+  for (let d = 0; d <= days; d += 7) {
+    const date = addDays(range.from, d);
+    xTicks.push({ x: x(date), label: fmtDate(date) });
+  }
+  return { width, height, series, xTicks, yTicks, zeroY: y(0) };
+}

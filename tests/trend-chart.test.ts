@@ -1,0 +1,62 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { chartLayout } from "../lib/view/trend-chart.ts";
+import type { TrendPoint } from "../lib/view/compare.ts";
+
+const size = { width: 640, height: 240, pad: 28 };
+const range = { from: "2026-10-20", to: "2026-11-29" };
+const pt = (date: string, fpts: number, rolling = fpts): TrendPoint => ({ date, fpts, rolling });
+
+test("dates map across the range, first to last", () => {
+  const l = chartLayout([[pt("2026-10-20", 10), pt("2026-11-29", 20)]], range, size);
+  assert.equal(l.series[0].dots[0].x, size.pad);
+  assert.equal(l.series[0].dots[1].x, size.width - size.pad);
+});
+
+test("the highest game sits at the top and zero has its own line", () => {
+  const l = chartLayout([[pt("2026-10-20", 0), pt("2026-10-21", 50)]], range, size);
+  assert.equal(Math.min(...l.series[0].dots.map((d) => d.y)), size.pad);
+  assert.equal(l.zeroY, l.series[0].dots[0].y);
+  assert.ok(l.yTicks.length >= 3);
+});
+
+test("negative games stay inside the plot", () => {
+  const l = chartLayout([[pt("2026-10-20", -8), pt("2026-10-21", 30)]], range, size);
+  const neg = l.series[0].dots[0];
+  assert.ok(neg.y <= size.height - size.pad && neg.y > l.zeroY);
+});
+
+test("the line follows the rolling average, the dots follow each game", () => {
+  const l = chartLayout([[pt("2026-10-20", 0, 10), pt("2026-11-29", 40, 10)]], range, size);
+  assert.match(l.series[0].line, /^M[\d.]+,[\d.]+L[\d.]+,[\d.]+$/);
+  const ys = l.series[0].line.slice(1).split("L").map((p) => Number(p.split(",")[1]));
+  assert.equal(ys[0], ys[1]); // flat rolling line
+  assert.notEqual(l.series[0].dots[0].y, l.series[0].dots[1].y);
+});
+
+test("no games or one game: no line, nothing NaN", () => {
+  const l = chartLayout([[], [pt("2026-11-01", 12)]], range, size);
+  assert.equal(l.series[0].line, "");
+  assert.deepEqual(l.series[0].dots, []);
+  assert.equal(l.series[1].line, "");
+  assert.equal(l.series[1].dots.length, 1);
+  assert.ok(!/NaN|null|Infinity/.test(JSON.stringify(l)));
+});
+
+test("all players without games still get a 0 to 10 scale", () => {
+  const l = chartLayout([[], []], range, size);
+  assert.deepEqual(l.yTicks.map((t) => t.label), ["0", "5", "10"]);
+  assert.ok(!/NaN|null|Infinity/.test(JSON.stringify(l)));
+});
+
+test("a one-day range does not divide by zero", () => {
+  const l = chartLayout([[pt("2026-10-20", 5)]], { from: "2026-10-20", to: "2026-10-20" }, size);
+  assert.ok(!/NaN|null|Infinity/.test(JSON.stringify(l)));
+});
+
+test("weekly date ticks are labelled like 'Oct 20'", () => {
+  const l = chartLayout([[]], range, size);
+  assert.equal(l.xTicks[0].label, "Oct 20");
+  assert.equal(l.xTicks[1].label, "Oct 27");
+  assert.equal(l.xTicks[0].x, size.pad);
+});
