@@ -5,7 +5,18 @@ import type { Category, Player } from "../yahoo/parse.ts";
 
 export const MIN_COMPARE = 2;
 export const MAX_COMPARE = 4;
-const SPARK_GAMES = 15;
+const ROLLING_GAMES = 5;
+
+/** One game in a player's trend: its fantasy points and the average of the last up-to-5 games ending with it. */
+export type TrendPoint = { date: string; fpts: number; rolling: number };
+
+export function rollingTrend(games: GameRow[], modifiers: StatMap, n = ROLLING_GAMES): TrendPoint[] {
+  const fpts = games.map((g) => fantasyPoints(g.stats, modifiers));
+  return games.map((g, i) => {
+    const last = fpts.slice(Math.max(0, i - n + 1), i + 1);
+    return { date: g.date, fpts: fpts[i], rolling: last.reduce((a, b) => a + b, 0) / last.length };
+  });
+}
 
 export type CompareRow = { group: "fpts" | "stats" | "points"; label: string; title?: string; values: (number | null)[]; best: number | null };
 
@@ -22,7 +33,7 @@ export function buildCompare(
   input: { players: Player[]; games: Map<string, GameRow[]>; modifiers: StatMap; categories: Category[]; now: Date; seasonStart: string },
   keys: string[],
   window: WindowId,
-): { columns: Player[]; rows: CompareRow[]; unknown: string[]; spark: number[][] } {
+): { columns: Player[]; rows: CompareRow[]; unknown: string[]; trend: TrendPoint[][]; range: { from: string; to: string } } {
   const byKey = new Map(input.players.map((p) => [p.playerKey, p]));
   const columns = keys.map((k) => byKey.get(k)).filter((p): p is Player => !!p);
   const unknown = keys.filter((k) => !byKey.has(k));
@@ -41,7 +52,7 @@ export function buildCompare(
     rows.push(row("points", `${c.display} points`, perGame(c.statId).map((v) => (v === null ? null : v * mod)), false, `${c.name} per game × ${mod}`));
   }
 
-  const to = windowRange("season", input.now, input.seasonStart).to;
-  const spark = columns.map((p) => gamesOf(p).filter((g) => g.date <= to).slice(-SPARK_GAMES).map((g) => fantasyPoints(g.stats, input.modifiers)));
-  return { columns, rows, unknown, spark };
+  const range = windowRange("season", input.now, input.seasonStart);
+  const trend = columns.map((p) => rollingTrend(gamesOf(p).filter((g) => g.date >= range.from && g.date <= range.to), input.modifiers));
+  return { columns, rows, unknown, trend, range };
 }

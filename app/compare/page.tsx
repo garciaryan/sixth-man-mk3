@@ -39,7 +39,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
               <a key={w} href={tab(w)} className={w === window ? "button" : "button secondary"} style={{ padding: "4px 10px" }}>{WINDOW_LABELS[w]}</a>
             ))}
           </nav>
-          <CompareGrid columns={c.columns} rows={c.rows} spark={c.spark} windowLabel={WINDOW_LABELS[window]} />
+          <CompareGrid columns={c.columns} rows={c.rows} windowLabel={WINDOW_LABELS[window]} />
           <p className="muted" style={{ fontSize: "0.85rem" }}>Highlighted: best in each row. For stats worth negative points (like turnovers), lowest is best. {back}</p>
         </>
       )}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseCompareKeys, buildCompare } from "../lib/view/compare.ts";
+import { parseCompareKeys, buildCompare, rollingTrend } from "../lib/view/compare.ts";
 import type { GameRow } from "../lib/scoring.ts";
 import type { Player } from "../lib/yahoo/parse.ts";
 
@@ -61,9 +61,21 @@ test("contribution rows are per-game value times the modifier", () => {
   assert.equal(row(c, "TO points").best, 1);
 });
 
-test("sparkline holds the last 15 games' points, oldest first", () => {
-  const many = new Map([["a", Array.from({ length: 20 }, (_, i) => g(`2026-10-${String(i + 1).padStart(2, "0")}`, i, 0))], ["b", []]]);
-  const c = buildCompare({ ...input, games: many, seasonStart: "2026-10-01" }, ["a", "b"], "season");
-  assert.deepEqual(c.spark[0], [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
-  assert.deepEqual(c.spark[1], []);
+test("rolling trend averages the last up-to-5 games", () => {
+  const six = [10, 20, 30, 40, 50, 60].map((pts, i) => g(`2026-10-2${i}`, pts, 0));
+  const t = rollingTrend(six, input.modifiers);
+  assert.deepEqual(t.map((p) => p.fpts), [10, 20, 30, 40, 50, 60]);
+  assert.deepEqual(t.map((p) => p.rolling), [10, 15, 20, 25, 30, 40]);
+  assert.equal(t[0].date, "2026-10-20");
+  assert.deepEqual(rollingTrend([], input.modifiers), []);
+});
+
+test("trend holds each player's season games up to yesterday, with the season range", () => {
+  const withFuture = new Map(games);
+  withFuture.set("a", [...games.get("a")!, g("2026-11-05", 99, 0)]); // today: not yet final
+  const c = buildCompare({ ...input, games: withFuture }, ["a", "b"], "l7");
+  assert.deepEqual(c.trend[0].map((p) => p.date), ["2026-10-21", "2026-11-03"]);
+  assert.deepEqual(c.trend[0].map((p) => p.fpts), [25, 16]);
+  assert.deepEqual(c.range, { from: "2026-10-20", to: "2026-11-04" });
+  assert.equal(c.trend.length, 2);
 });
