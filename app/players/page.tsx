@@ -1,6 +1,6 @@
 import { getGames } from "@/lib/store.ts";
 import { WINDOWS, WINDOW_LABELS, windowRange } from "@/lib/dates.ts";
-import { buildRows, parsePlayersQuery, POSITIONS } from "@/lib/view/players.ts";
+import { buildRows, formSortFields, parsePlayersQuery, POSITIONS } from "@/lib/view/players.ts";
 import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts";
 import { fmt, fmtTrend } from "@/lib/format.ts";
 import { PlayerTable, type TableColumn } from "@/components/PlayerTable.tsx";
@@ -78,8 +78,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
         <label className="check">
           <input name="injured" type="checkbox" value="1" defaultChecked={q.injured} /> Injured only
         </label>
-        <input type="hidden" name="sort" value={q.sort} />
-        <input type="hidden" name="dir" value={q.dir} />
+        {formSortFields(sp).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
         <button className="button">Apply</button>
       </form>
       <p className="muted" style={{ fontSize: "0.85rem", margin: "4px 0" }}>
@@ -97,7 +96,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
           cells: Object.fromEntries([
             ["gp", String(r.agg.gp)],
             ["fptsPerGame", fmt(r.agg.fptsPerGame)],
-            ["pctOwned", <PctRostered key="pct" value={r.pctOwned} delta={r.pctOwnedDelta} />],
+            ["pctOwned", <PctRostered value={r.pctOwned} delta={r.pctOwnedDelta} />],
             ["fpts", r.agg.gp ? fmt(r.agg.fpts) : "—"],
             ...cats.map((c) => [`stat:${c.statId}`, fmt(r.agg.perGame[c.statId] ?? (r.agg.gp ? 0 : null))]),
           ]),
@@ -110,5 +109,5 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
 function PctRostered({ value, delta }: { value: number | null; delta: number | null }) {
   if (value === null) return <>—</>;
   const t = fmtTrend(delta);
-  return <>{fmt(value, 0)}%{t.dir && <span className={`trend ${t.dir}`}> {t.text}</span>}</>;
+  return <>{fmt(value, 0)}%{t.dir && <span className={`pct-trend ${t.dir}`}> {t.text}</span>}</>;
 }

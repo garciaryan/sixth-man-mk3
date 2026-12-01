@@ -45,6 +45,17 @@ export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
   };
 }
 
+/** Hidden sort fields for the filter form: only a sort the URL already chose, so changing Owner doesn't carry one
+ * list's default sort (free agents: % rostered) into another list. */
+export function formSortFields(sp: URLSearchParams): [string, string][] {
+  const out: [string, string][] = [];
+  const sort = sp.get("sort");
+  if (sort && SORTS.test(sort)) out.push(["sort", sort]);
+  const dir = sp.get("dir");
+  if (out.length && (dir === "asc" || dir === "desc")) out.push(["dir", dir]);
+  return out;
+}
+
 function sortValue(row: PlayerRow, sort: string): number | string | null {
   if (sort === "name") return row.name.toLowerCase();
   if (sort === "gp") return row.agg.gp;

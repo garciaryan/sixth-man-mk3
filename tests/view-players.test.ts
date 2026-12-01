@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsePlayersQuery, buildRows, type PlayersQuery } from "../lib/view/players.ts";
+import { parsePlayersQuery, buildRows, formSortFields, type PlayersQuery } from "../lib/view/players.ts";
 import type { GameRow } from "../lib/scoring.ts";
 import type { Player } from "../lib/yahoo/parse.ts";
 
@@ -122,4 +122,11 @@ test("sorting by % rostered puts players without a value last both ways", () => 
   assert.deepEqual(buildRows(withPct, q({ sort: "pctOwned", minGp: 0, dir: "asc" })).map((r) => r.playerKey), ["d", "a", "b", "c"]);
   assert.deepEqual(buildRows(withPct, q({ sort: "pctDelta", minGp: 0 })).map((r) => r.playerKey), ["d", "a", "b", "c"]);
   assert.equal(buildRows(withPct, q({ minGp: 0 })).find((r) => r.playerKey === "b")!.pctOwnedDelta, -2);
+});
+
+test("the filter form carries the sort only when the URL chose one, so each list keeps its own default", () => {
+  assert.deepEqual(formSortFields(new URLSearchParams("owner=fa")), []);
+  assert.deepEqual(formSortFields(new URLSearchParams("owner=fa&sort=gp&dir=asc")), [["sort", "gp"], ["dir", "asc"]]);
+  assert.deepEqual(formSortFields(new URLSearchParams("owner=fa&sort=pctDelta")), [["sort", "pctDelta"]]);
+  assert.deepEqual(formSortFields(new URLSearchParams("sort=evil")), []);
 });

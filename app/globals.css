@@ -144,6 +144,6 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
   .drawer-open .drawer-backdrop { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 25; }
 }
 @media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
-.trend { font-size: 0.8em; font-weight: 600; }
-.trend.up { color: var(--up); }
-.trend.down { color: var(--down); }
+.pct-trend { font-size: 0.8em; font-weight: 600; }
+.pct-trend.up { color: var(--up); }
+.pct-trend.down { color: var(--down); }
