@@ -78,10 +78,52 @@ td.best { background: var(--best); font-weight: 600; }
 input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
   background: var(--surface); color: var(--text); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+/* Players: a table on wide screens, a ranked list on phones. */
+.table-tools { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+.list-sort, .player-list { display: none; }
 @media (max-width: 700px) {
-  .col-stat { display: none; }
-  .show-all .col-stat { display: table-cell; }
+  .player-table { display: none; }
+  .list-sort { display: flex; align-items: center; gap: 10px; width: 100%; font-size: 0.85rem; color: var(--muted); }
+  .list-sort label { display: flex; align-items: center; gap: 6px; }
+  .list-sort select { padding: 4px 6px; }
+  .list-dir { color: var(--text); text-decoration: none; white-space: nowrap; padding: 4px 0; }
+  .player-list { display: block; list-style: none; margin: 0; padding: 0; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .pl-row { display: grid; grid-template-columns: 22px 22px 36px minmax(0, 1fr) auto;
+    grid-template-areas: "pick rank shot id head" ". . key key more" "stats stats stats stats stats";
+    column-gap: 8px; row-gap: 2px; align-items: center; padding: 10px 10px 8px 8px; border-bottom: 1px solid var(--border); }
+  .pl-row:last-child { border-bottom: 0; }
+  .pl-row.picked { background: var(--accent-soft); }
+  .pl-pick { grid-area: pick; display: grid; place-items: center; }
+  .pl-pick input { width: 18px; height: 18px; margin: 0; }
+  .pl-rank { grid-area: rank; text-align: center; color: var(--muted); font-size: 0.85rem; }
+  .pl-row > .headshot { grid-area: shot; }
+  .pl-id { grid-area: id; min-width: 0; }
+  .pl-name { display: flex; align-items: center; min-width: 0; }
+  .pl-name a { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .pl-name .badge { flex: none; }
+  .pl-name .star { flex: none; margin-left: 2px; }
+  .pl-meta { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-head { grid-area: head; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
+  .pl-head-val { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+  .pl-head-label { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .pl-key { grid-area: key; display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0 0; font-size: 0.8rem; }
+  .pl-key > div, .pl-stats > div { display: flex; gap: 4px; align-items: baseline; }
+  dl.pl-key dt, dl.pl-stats dt { color: var(--muted); }
+  dl.pl-key dd, dl.pl-stats dd { margin: 0; text-align: left; }
+  .pl-more { grid-area: more; justify-self: end; background: none; border: 0; color: var(--muted); padding: 4px;
+    margin: -4px -4px -4px 0; border-radius: 6px; cursor: pointer; line-height: 0; }
+  .pl-more svg { transition: transform 0.15s ease; }
+  .pl-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .pl-more:focus-visible, .list-dir:focus-visible { outline: 2px solid var(--accent); }
+  .pl-stats { grid-area: stats; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px 10px;
+    margin: 8px 0 2px; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 0.82rem; }
+  .pl-stats > div { justify-content: space-between; }
+  .pl-trend { margin-left: 5px; font-size: 0.75rem; }
+  .pl-trend:not(:has(.pct-trend)) { display: none; }
+  .pl-empty { padding: 16px; }
 }
+@media (prefers-reduced-motion: reduce) { .pl-more svg { transition: none; } }
 
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
 .compare-heads { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0 12px; }
