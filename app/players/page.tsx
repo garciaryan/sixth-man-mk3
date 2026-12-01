@@ -30,7 +30,8 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
   const columns: TableColumn[] = [
     { key: "gp", label: "GP" },
     { key: "fptsPerGame", label: "FP/G" },
-    { key: "pctOwned", label: "% Rost", title: "% rostered across Yahoo leagues, and its change this week" },
+    { key: "pctOwned", label: "% Rost", title: "% rostered across Yahoo leagues" },
+    { key: "pctDelta", label: "Trend", title: "Change in % rostered this week, in percentage points" },
     { key: "fpts", label: "FP", stat: true },
     ...cats.map((c) => ({ key: `stat:${c.statId}`, label: c.display, title: `${c.name} per game (×${league.modifiers[c.statId]})`, stat: true })),
   ];
@@ -96,7 +97,8 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
           cells: Object.fromEntries([
             ["gp", String(r.agg.gp)],
             ["fptsPerGame", fmt(r.agg.fptsPerGame)],
-            ["pctOwned", <PctRostered value={r.pctOwned} delta={r.pctOwnedDelta} />],
+            ["pctOwned", r.pctOwned === null ? "—" : `${fmt(r.pctOwned, 0)}%`],
+            ["pctDelta", <Trend delta={r.pctOwnedDelta} />],
             ["fpts", r.agg.gp ? fmt(r.agg.fpts) : "—"],
             ...cats.map((c) => [`stat:${c.statId}`, fmt(r.agg.perGame[c.statId] ?? (r.agg.gp ? 0 : null))]),
           ]),
@@ -106,8 +108,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
   );
 }
 
-function PctRostered({ value, delta }: { value: number | null; delta: number | null }) {
-  if (value === null) return <>—</>;
+function Trend({ delta }: { delta: number | null }) {
   const t = fmtTrend(delta);
-  return <>{fmt(value, 0)}%{t.dir && <span className={`pct-trend ${t.dir}`}> {t.text}</span>}</>;
+  return t.dir === "up" || t.dir === "down" ? <span className={`pct-trend ${t.dir}`}>{t.text}</span> : <>{t.text}</>;
 }
