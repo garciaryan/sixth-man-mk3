@@ -8,7 +8,7 @@ import { handleWatch } from "../lib/watch.ts";
 function fresh() {
   const db = new DatabaseSync(":memory:");
   migrate(db, migrations);
-  savePlayers(db, [{ playerKey: "p1", name: "A", nbaTeam: "LAL", positions: [], injuryStatus: null, ownerTeamKey: null, headshotUrl: null, pctOwned: null, pctOwnedDelta: null }]);
+  savePlayers(db, [{ playerKey: "p1", name: "A", nbaTeam: "LAL", positions: [], injuryStatus: null, ownerTeamKey: null, headshotUrl: null, pctOwned: null, pctOwnedDelta: null, uniformNumber: null }]);
   return db;
 }
 const JSON_TYPE = "application/json";

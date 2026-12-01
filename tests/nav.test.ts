@@ -5,7 +5,7 @@ import type { Player, Team } from "../lib/yahoo/parse.ts";
 
 const T = (key: string, name: string, logoUrl: string | null = null): Team => ({ teamKey: key, name, managerGuids: [], logoUrl });
 const P = (key: string, owner: string | null): Player =>
-  ({ playerKey: key, name: key, nbaTeam: "X", positions: [], injuryStatus: null, ownerTeamKey: owner, headshotUrl: null, pctOwned: null, pctOwnedDelta: null });
+  ({ playerKey: key, name: key, nbaTeam: "X", positions: [], injuryStatus: null, ownerTeamKey: owner, headshotUrl: null, pctOwned: null, pctOwnedDelta: null, uniformNumber: null });
 const teams = [T("t.3", "White Castle", "https://x.test/wc.jpg"), T("t.1", "Zebras"), T("t.2", "🎶LeBron LeBron LeBronnnnn🎶")];
 const players = [P("a", "t.3"), P("b", "t.3"), P("c", "t.1"), P("d", null), P("e", null), P("f", null)];
 const base = { leagueName: "The Jrue League", teams, players, watchedCount: 2, isAdmin: false };

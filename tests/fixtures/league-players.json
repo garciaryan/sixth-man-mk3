@@ -1,6 +1,6 @@
 { "_handmade": true, "fantasy_content": { "league": [ { "league_key": "466.l.1001" }, { "players": {
   "0": { "player": [ [ { "player_key": "466.p.6583" }, { "player_id": "6583" }, { "name": { "full": "Luka Doncic", "first": "Luka", "last": "Doncic" } },
-         { "editorial_team_abbr": "LAL" }, { "display_position": "PG,SG" },
+         { "editorial_team_abbr": "LAL" }, { "uniform_number": "77" }, { "display_position": "PG,SG" },
          { "headshot": { "url": "https://s.yimg.com/x/6583.png", "size": "small" } },
          { "eligible_positions": [ { "position": "PG" }, { "position": "SG" }, { "position": "G" }, { "position": "Util" } ] } ],
          { "percent_owned": [ { "coverage_type": "week", "week": 7 }, { "value": 69 }, { "delta": "-1" } ] },

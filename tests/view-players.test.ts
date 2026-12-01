@@ -7,7 +7,7 @@ import type { Player } from "../lib/yahoo/parse.ts";
 const range = { from: "2026-10-20", to: "2026-10-31" };
 const mods = { "12": 1, "15": 1.2 };
 const P = (key: string, name: string, positions: string[], owner: string | null): Player =>
-  ({ playerKey: key, name, nbaTeam: "LAL", positions, injuryStatus: null, ownerTeamKey: owner, headshotUrl: null, pctOwned: null, pctOwnedDelta: null });
+  ({ playerKey: key, name, nbaTeam: "LAL", positions, injuryStatus: null, ownerTeamKey: owner, headshotUrl: null, pctOwned: null, pctOwnedDelta: null, uniformNumber: null });
 const players = [
   P("a", "Alpha Guard", ["PG", "SG", "G"], "t.1"),
   P("b", "Bravo Big", ["C"], null),

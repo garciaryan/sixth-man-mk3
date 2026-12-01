@@ -38,6 +38,7 @@ CREATE TABLE watched (
 );`,
   `ALTER TABLE players ADD COLUMN percent_owned REAL;
 ALTER TABLE players ADD COLUMN percent_owned_delta REAL;`,
+  `ALTER TABLE players ADD COLUMN uniform_number TEXT;`,
 ];
 
 export function migrate(db: DatabaseSync, steps: string[]): number {

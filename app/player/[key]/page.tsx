@@ -31,7 +31,9 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
             <WatchStar playerKey={player.playerKey} name={player.name} initial={watched.has(player.playerKey)} />
             {player.injuryStatus && <span className="badge">{player.injuryStatus}</span>}
           </h1>
-          <p className="muted" style={{ margin: "4px 0 0" }}>{player.nbaTeam} · {player.positions.join(", ")}</p>
+          <p className="muted" style={{ margin: "4px 0 0" }}>
+            {[player.uniformNumber && `#${player.uniformNumber}`, player.nbaTeam, player.positions.join(", ")].filter(Boolean).join(" · ")}
+          </p>
           {owner && (
             <a className="owner-line" href={`/players?owner=${encodeURIComponent(owner.teamKey)}`}>
               {owner.name}

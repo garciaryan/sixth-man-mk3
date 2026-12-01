@@ -15,6 +15,7 @@ export type Player = {
   headshotUrl: string | null;
   pctOwned: number | null; // % rostered across Yahoo leagues
   pctOwnedDelta: number | null; // its change this week, in percentage points
+  uniformNumber: string | null; // jersey number, kept as text so "00" stays "00"
 };
 export type User = { guid: string; name: string; teamKey: string | null; checkedAt: number };
 export type UserLeague = { leagueKey: string; name: string; season: string; scoringType: string };
@@ -118,6 +119,7 @@ export function parsePlayers(json: Obj): Player[] {
       // Yahoo leaves out `value` for players no league rosters; a present block with no value means 0%.
       pctOwned: pctBlock ? num(pct.value) ?? 0 : null,
       pctOwnedDelta: num(pct.delta),
+      uniformNumber: f.uniform_number ? String(f.uniform_number) : null,
     };
   });
 }
