@@ -107,3 +107,19 @@ test("watched, my team and injured lists include players with no games unless Mi
   const rows = buildRows({ ...input, watched: new Set(["a", "d"]) }, parsePlayersQuery(new URLSearchParams("owner=watched")));
   assert.deepEqual(rows.map((r) => r.playerKey), ["a", "d"]); // d has 0 GP
 });
+
+test("free agents open sorted by % rostered; other lists by FP/G; an explicit sort wins", () => {
+  assert.equal(parsePlayersQuery(new URLSearchParams("owner=fa")).sort, "pctOwned");
+  assert.equal(parsePlayersQuery(new URLSearchParams("owner=fa&sort=gp")).sort, "gp");
+  assert.equal(parsePlayersQuery(new URLSearchParams("owner=mine")).sort, "fptsPerGame");
+  assert.equal(parsePlayersQuery(new URLSearchParams("sort=pctDelta")).sort, "pctDelta");
+});
+
+test("sorting by % rostered puts players without a value last both ways", () => {
+  const pct = players.map((p, i) => ({ ...p, pctOwned: [40, 90, null, 10][i], pctOwnedDelta: [1, -2, null, 5][i] }));
+  const withPct = { ...input, players: pct };
+  assert.deepEqual(buildRows(withPct, q({ sort: "pctOwned", minGp: 0 })).map((r) => r.playerKey), ["b", "a", "d", "c"]);
+  assert.deepEqual(buildRows(withPct, q({ sort: "pctOwned", minGp: 0, dir: "asc" })).map((r) => r.playerKey), ["d", "a", "b", "c"]);
+  assert.deepEqual(buildRows(withPct, q({ sort: "pctDelta", minGp: 0 })).map((r) => r.playerKey), ["d", "a", "b", "c"]);
+  assert.equal(buildRows(withPct, q({ minGp: 0 })).find((r) => r.playerKey === "b")!.pctOwnedDelta, -2);
+});

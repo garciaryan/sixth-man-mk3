@@ -11,7 +11,7 @@ export type PlayersQuery = {
   pos: string | null;
   minGp: number;
   q: string;
-  sort: string; // "fptsPerGame" | "fpts" | "gp" | "name" | "stat:<id>"
+  sort: string; // "fptsPerGame" | "fpts" | "gp" | "name" | "pctOwned" | "pctDelta" | "stat:<id>"
   dir: "asc" | "desc";
   injured: boolean; // only players with an injury status
 };
@@ -19,9 +19,10 @@ export type PlayersQuery = {
 export type PlayerRow = {
   rank: number; playerKey: string; name: string; nbaTeam: string; positions: string[]; injuryStatus: string | null;
   headshotUrl: string | null; ownerName: string; agg: Aggregate; watched: boolean;
+  pctOwned: number | null; pctOwnedDelta: number | null;
 };
 
-const SORTS = /^(fptsPerGame|fpts|gp|name|stat:\d+)$/;
+const SORTS = /^(fptsPerGame|fpts|gp|name|pctOwned|pctDelta|stat:\d+)$/;
 
 export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
   const window = sp.get("window");
@@ -37,7 +38,8 @@ export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
     pos: pos && POSITIONS.includes(pos) ? pos : null,
     minGp: Number.isInteger(minGp) && minGp >= 0 ? minGp : defaultMinGp,
     q: (sp.get("q") ?? "").trim(),
-    sort: SORTS.test(sort) ? sort : "fptsPerGame",
+    // Free agents lead with what other leagues roster; everything else with production.
+    sort: SORTS.test(sort) ? sort : sp.get("owner") === "fa" ? "pctOwned" : "fptsPerGame",
     dir: sp.get("dir") === "asc" ? "asc" : "desc",
     injured: sp.get("injured") === "1",
   };
@@ -46,6 +48,8 @@ export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
 function sortValue(row: PlayerRow, sort: string): number | string | null {
   if (sort === "name") return row.name.toLowerCase();
   if (sort === "gp") return row.agg.gp;
+  if (sort === "pctOwned") return row.pctOwned;
+  if (sort === "pctDelta") return row.pctOwnedDelta;
   if (sort === "fpts") return row.agg.gp > 0 ? row.agg.fpts : null;
   if (sort.startsWith("stat:")) return row.agg.perGame[sort.slice(5)] ?? null;
   return row.agg.fptsPerGame;
@@ -73,7 +77,7 @@ export function buildRows(
     if (agg.gp < q.minGp) continue;
     rows.push({
       rank: 0, playerKey: p.playerKey, name: p.name, nbaTeam: p.nbaTeam, positions: p.positions, injuryStatus: p.injuryStatus,
-      headshotUrl: p.headshotUrl, watched: input.watched.has(p.playerKey), ownerName: p.ownerTeamKey ? teamName.get(p.ownerTeamKey) ?? "Another team" : "Free agent", agg,
+      headshotUrl: p.headshotUrl, pctOwned: p.pctOwned, pctOwnedDelta: p.pctOwnedDelta, watched: input.watched.has(p.playerKey), ownerName: p.ownerTeamKey ? teamName.get(p.ownerTeamKey) ?? "Another team" : "Free agent", agg,
     });
   }
   const sign = q.dir === "asc" ? 1 : -1;
