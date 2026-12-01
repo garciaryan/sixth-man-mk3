@@ -13,7 +13,9 @@ using that league's point values. Spec: `docs/superpowers/specs/2026-10-16-sixth
   membership check. Membership is re-checked every 24 hours.
 - Data: a nightly sync stores per-player, per-date raw stats in `game_stats`. Pages read only SQLite. Triggers: GitHub
   Actions cron (`POST /api/sync` with `SYNC_TOKEN`), catch-up when the last synced date is before yesterday, and the
-  admin's Sync now button. The sync is single flight and resumes from `sync_state.last_date`.
+  admin's Sync now button. The sync is single flight and resumes from `sync_state.last_date`. Between syncs, signed-in
+  page visits check Yahoo's league transactions at most every 5 minutes and apply completed adds, drops and trades to
+  `players.owner_team_key`; the nightly sync stays the source of truth.
 - Fantasy points are computed at read time by pure functions in `lib/scoring.ts` from the league's stat modifiers, so a
   scoring change rescores history. Windows: Season, L7, L14, L30 calendar days ending yesterday in `America/New_York`.
 - Yahoo tokens and secrets never reach the browser. All Yahoo calls go through the throttled client in

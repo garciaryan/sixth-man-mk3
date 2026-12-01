@@ -29,10 +29,12 @@ export async function middleware(req: NextRequest) {
   );
   switch (result.kind) {
     case "pass":
-      // A signed-in page visit after a missed nightly sync starts one in the background.
+      // A signed-in page visit starts a sync in the background after a missed nightly one, and checks Yahoo for roster
+      // moves at most every 5 minutes.
       if (session && !path.startsWith("/api/")) {
         try {
           appWorker().maybeCatchUp();
+          appWorker().maybeCheckOwnership();
         } catch (e) {
           console.error("catch-up check failed", e);
         }
