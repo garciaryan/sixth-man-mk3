@@ -34,8 +34,8 @@ test("league settings: categories and modifiers", () => {
 test("teams with their managers", () => {
   const ts = parseTeams(fixture("league-teams"));
   assert.deepEqual(ts, [
-    { teamKey: "466.l.1001.t.3", name: "Garcia Guards", managerGuids: ["ADMINGUID"] },
-    { teamKey: "466.l.1001.t.4", name: "Paint Patrol", managerGuids: ["MEMBERGUID", "COGUID"] },
+    { teamKey: "466.l.1001.t.3", name: "Garcia Guards", managerGuids: ["ADMINGUID"], logoUrl: "https://x.test/logo.jpg" },
+    { teamKey: "466.l.1001.t.4", name: "Paint Patrol", managerGuids: ["MEMBERGUID", "COGUID"], logoUrl: null },
   ]);
 });
 

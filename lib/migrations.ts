@@ -31,6 +31,11 @@ CREATE TABLE sync_runs (
   status TEXT NOT NULL, dates_synced INTEGER NOT NULL DEFAULT 0, error TEXT
 );`,
   `ALTER TABLE players ADD COLUMN headshot_url TEXT;`,
+  `ALTER TABLE teams ADD COLUMN logo_url TEXT;
+CREATE TABLE watched (
+  guid TEXT NOT NULL, player_key TEXT NOT NULL, added_at INTEGER NOT NULL, -- ms epoch
+  PRIMARY KEY (guid, player_key)
+);`,
 ];
 
 export function migrate(db: DatabaseSync, steps: string[]): number {

@@ -9,7 +9,7 @@ export type LeagueSettings = {
   leagueKey: string; name: string; season: string; startDate: string; endDate: string;
   categories: Category[]; modifiers: StatMap;
 };
-export type Team = { teamKey: string; name: string; managerGuids: string[] };
+export type Team = { teamKey: string; name: string; managerGuids: string[]; logoUrl: string | null };
 export type Player = {
   playerKey: string; name: string; nbaTeam: string; positions: string[]; injuryStatus: string | null; ownerTeamKey: string | null;
   headshotUrl: string | null;
@@ -86,6 +86,7 @@ export function parseTeams(json: Obj): Team[] {
     return {
       teamKey: String(f.team_key), name: String(f.name),
       managerGuids: items(f.managers).map((m) => m.manager?.guid).filter((g): g is string => typeof g === "string"),
+      logoUrl: (items(f.team_logos)[0]?.team_logo?.url as string | undefined) ?? null,
     };
   });
 }

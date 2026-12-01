@@ -53,14 +53,25 @@ export function pickLeague(db: DatabaseSync, leagueKey: string): void {
 export function saveTeams(db: DatabaseSync, teams: Team[]): void {
   tx(db, () => {
     db.exec("DELETE FROM teams");
-    const ins = db.prepare("INSERT INTO teams (team_key, name, manager_guids_json) VALUES (?, ?, ?)");
-    for (const t of teams) ins.run(t.teamKey, t.name, JSON.stringify(t.managerGuids));
+    const ins = db.prepare("INSERT INTO teams (team_key, name, manager_guids_json, logo_url) VALUES (?, ?, ?, ?)");
+    for (const t of teams) ins.run(t.teamKey, t.name, JSON.stringify(t.managerGuids), t.logoUrl);
   });
 }
 
 export function getTeams(db: DatabaseSync): Team[] {
-  const rows = db.prepare("SELECT * FROM teams ORDER BY name").all() as Record<string, string>[];
-  return rows.map((r) => ({ teamKey: r.team_key, name: r.name, managerGuids: JSON.parse(r.manager_guids_json) }));
+  const rows = db.prepare("SELECT * FROM teams ORDER BY name").all() as Record<string, string | null>[];
+  return rows.map((r) => ({ teamKey: r.team_key!, name: r.name!, managerGuids: JSON.parse(r.manager_guids_json!), logoUrl: r.logo_url }));
+}
+
+/** The player keys a manager is watching. */
+export function getWatched(db: DatabaseSync, guid: string): Set<string> {
+  const rows = db.prepare("SELECT player_key FROM watched WHERE guid = ?").all(guid) as { player_key: string }[];
+  return new Set(rows.map((r) => r.player_key));
+}
+
+export function setWatched(db: DatabaseSync, guid: string, playerKey: string, on: boolean, now = Date.now()): void {
+  if (on) db.prepare("INSERT OR IGNORE INTO watched (guid, player_key, added_at) VALUES (?, ?, ?)").run(guid, playerKey, now);
+  else db.prepare("DELETE FROM watched WHERE guid = ? AND player_key = ?").run(guid, playerKey);
 }
 
 export function savePlayers(db: DatabaseSync, players: Player[], now = Date.now()): void {

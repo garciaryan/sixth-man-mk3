@@ -20,7 +20,7 @@ const games = new Map<string, GameRow[]>([
   ["b", [g("2026-10-21", 40), g("2026-10-22", 20), g("2026-10-24", 30)]], // 30 FP/G, 3 GP
   ["c", [g("2026-10-22", 10)]],                                  // 10 FP/G, 1 GP
 ]);                                                               // d: 0 GP
-const teams = [{ teamKey: "t.1", name: "Garcia Guards", managerGuids: [] }, { teamKey: "t.2", name: "Paint Patrol", managerGuids: [] }];
+const teams = [{ teamKey: "t.1", name: "Garcia Guards", managerGuids: [], logoUrl: null }, { teamKey: "t.2", name: "Paint Patrol", managerGuids: [], logoUrl: null }];
 const input = { players, games, modifiers: mods, teams, myTeamKey: "t.1", range };
 const q = (over: Partial<PlayersQuery> = {}) => ({ ...parsePlayersQuery(new URLSearchParams()), ...over });
 

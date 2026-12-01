@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { migrate, migrations } from "../lib/migrations.ts";
 import {
-  saveGameDay, getGames, getSyncState, saveLeague, getLeague, savePlayers, getPlayers, saveTeams, getTeams, upsertUser, getUser,
+  getWatched, setWatched, saveGameDay, getGames, getSyncState, saveLeague, getLeague, savePlayers, getPlayers, saveTeams, getTeams, upsertUser, getUser,
 } from "../lib/store.ts";
 
 function fresh() {
@@ -48,8 +48,8 @@ test("league, teams, players and users round-trip", () => {
   };
   saveLeague(db, league);
   assert.deepEqual(getLeague(db), league);
-  saveTeams(db, [{ teamKey: "466.l.1.t.1", name: "Team A", managerGuids: ["G1"] }]);
-  assert.deepEqual(getTeams(db), [{ teamKey: "466.l.1.t.1", name: "Team A", managerGuids: ["G1"] }]);
+  saveTeams(db, [{ teamKey: "466.l.1.t.1", name: "Team A", managerGuids: ["G1"], logoUrl: "https://x.test/a.jpg" }]);
+  assert.deepEqual(getTeams(db), [{ teamKey: "466.l.1.t.1", name: "Team A", managerGuids: ["G1"], logoUrl: "https://x.test/a.jpg" }]);
   const p = { playerKey: "466.p.1", name: "A B", nbaTeam: "LAL", positions: ["PG", "G"], injuryStatus: null, ownerTeamKey: null, headshotUrl: "https://s.yimg.com/x/1.png" };
   savePlayers(db, [p]);
   assert.deepEqual(getPlayers(db), [p]);
@@ -58,4 +58,15 @@ test("league, teams, players and users round-trip", () => {
   upsertUser(db, { guid: "G1", name: "Ryan", teamKey: "466.l.1.t.1", checkedAt: 5 });
   assert.deepEqual(getUser(db, "G1"), { guid: "G1", name: "Ryan", teamKey: "466.l.1.t.1", checkedAt: 5 });
   assert.equal(getUser(db, "nope"), null);
+});
+
+test("watched players are kept per manager", () => {
+  const db = fresh();
+  setWatched(db, "G1", "p1", true, 1);
+  setWatched(db, "G1", "p1", true, 2);
+  assert.deepEqual([...getWatched(db, "G1")], ["p1"]);
+  assert.equal(getWatched(db, "G2").size, 0);
+  setWatched(db, "G1", "p1", false);
+  setWatched(db, "G1", "p9", false);
+  assert.equal(getWatched(db, "G1").size, 0);
 });
