@@ -1,5 +1,6 @@
 // The ranked players table: query parsing, filtering, sorting and ranking. Pure.
 import { isWindowId, type WindowId } from "../dates.ts";
+import { nameMatches } from "../fuzzy.ts";
 import { aggregate, fantasyPoints, type Aggregate, type GameRow, type StatMap } from "../scoring.ts";
 import type { Player, Team } from "../yahoo/parse.ts";
 
@@ -10,6 +11,8 @@ export type PlayersQuery = {
   owner: "all" | "fa" | "mine" | "watched" | string; // or a team key
   pos: string | null;
   minGp: number;
+  /** Advanced filters: inclusive bounds on any column but the name, from `min.<column>` / `max.<column>`. */
+  ranges: Record<string, Range>;
   q: string;
   sort: string; // "fptsPerGame" | "fpts" | "gp" | "name" | "pctOwned" | "pctDelta" | "stat:<id>"
   dir: "asc" | "desc";
@@ -21,13 +24,30 @@ export type PlayerRow = {
   pctOwned: number | null; pctOwnedDelta: number | null;
 };
 
+export type Range = { min?: number; max?: number };
+
 const SORTS = /^(fptsPerGame|fpts|gp|name|pctOwned|pctDelta|stat:\d+)$/;
+
+function parseRanges(sp: URLSearchParams): Record<string, Range> {
+  const out: Record<string, Range> = {};
+  for (const [name, raw] of sp) {
+    const m = /^(min|max)\.(.+)$/.exec(name);
+    if (!m || m[2] === "name" || !SORTS.test(m[2]) || raw.trim() === "") continue;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) continue;
+    (out[m[2]] ??= {})[m[1] as "min" | "max"] = n;
+  }
+  return out;
+}
+
+/** Lists a manager curates (their team, watched) show players who haven't played yet, unless asked otherwise. */
+export function defaultMinGpFor(owner: string | null): number {
+  return ["mine", "watched"].includes(owner ?? "") ? 0 : 1;
+}
 
 export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
   const window = sp.get("window");
-  // Lists a manager curates (their team, watched) show players who haven't played yet, unless asked otherwise.
-  const curated = ["mine", "watched"].includes(sp.get("owner") ?? "");
-  const defaultMinGp = curated ? 0 : 1;
+  const defaultMinGp = defaultMinGpFor(sp.get("owner"));
   const minGp = Number(sp.get("minGp") ?? defaultMinGp);
   const pos = sp.get("pos");
   const sort = sp.get("sort") ?? "";
@@ -36,6 +56,7 @@ export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
     owner: sp.get("owner") || "all",
     pos: pos && POSITIONS.includes(pos) ? pos : null,
     minGp: Number.isInteger(minGp) && minGp >= 0 ? minGp : defaultMinGp,
+    ranges: parseRanges(sp),
     q: (sp.get("q") ?? "").trim(),
     // Free agents lead with what other leagues roster; everything else with production.
     sort: SORTS.test(sort) ? sort : sp.get("owner") === "fa" ? "pctOwned" : "fptsPerGame",
@@ -69,6 +90,17 @@ function sortValue(row: PlayerRow, sort: string): number | string | null {
   return row.agg.fptsPerGame;
 }
 
+/** Whether a row fits every advanced filter. A player with no value for a filtered column doesn't. */
+function inRanges(row: PlayerRow, ranges: Record<string, Range>): boolean {
+  for (const [key, { min, max }] of Object.entries(ranges)) {
+    const v = sortValue(row, key);
+    if (typeof v !== "number") return false;
+    if (min !== undefined && v < min) return false;
+    if (max !== undefined && v > max) return false;
+  }
+  return true;
+}
+
 export function buildRows(
   input: {
     players: Player[]; games: Map<string, GameRow[]>; modifiers: StatMap; teams: Team[]; myTeamKey: string | null;
@@ -76,7 +108,6 @@ export function buildRows(
   },
   q: PlayersQuery,
 ): PlayerRow[] {
-  const needle = q.q.toLowerCase();
   const rows: PlayerRow[] = [];
   for (const p of input.players) {
     if (q.owner === "fa" && p.ownerTeamKey) continue;
@@ -84,13 +115,15 @@ export function buildRows(
     if (q.owner === "watched" && !input.watched.has(p.playerKey)) continue;
     if (!["all", "fa", "mine", "watched"].includes(q.owner) && p.ownerTeamKey !== q.owner) continue;
     if (q.pos && !p.positions.includes(q.pos)) continue;
-    if (needle && !p.name.toLowerCase().includes(needle)) continue;
+    if (q.q && !nameMatches(p.name, q.q)) continue;
     const agg = aggregate(input.games.get(p.playerKey) ?? [], input.range, input.modifiers);
     if (agg.gp < q.minGp) continue;
-    rows.push({
+    const row: PlayerRow = {
       rank: 0, playerKey: p.playerKey, name: p.name, nbaTeam: p.nbaTeam, positions: p.positions, injuryStatus: p.injuryStatus,
       headshotUrl: p.headshotUrl, pctOwned: p.pctOwned, pctOwnedDelta: p.pctOwnedDelta, watched: input.watched.has(p.playerKey), agg,
-    });
+    };
+    if (!inRanges(row, q.ranges)) continue;
+    rows.push(row);
   }
   const sign = q.dir === "asc" ? 1 : -1;
   rows.sort((a, b) => {

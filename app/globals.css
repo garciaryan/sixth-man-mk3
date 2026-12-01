@@ -77,6 +77,41 @@ td.best { background: var(--best); font-weight: 600; }
 .filters label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); gap: 2px; }
 input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
   background: var(--surface); color: var(--text); }
+.filters-search input { width: 14em; }
+/* Stat filters: rarely used, so a quiet text toggle; chips show any in use while the panel is closed. */
+.stat-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 36px; }
+.stat-toggle { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 0.85rem; font-weight: 600;
+  color: var(--accent); background: none; border: 0; padding: 6px 2px; cursor: pointer; border-radius: 6px; }
+.stat-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
+.stat-toggle svg { transition: transform 0.15s ease; }
+.stat-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.stat-chip { display: inline-flex; align-items: center; border-radius: 999px; background: var(--accent-soft);
+  color: var(--text); font-size: 0.8rem; line-height: 1; }
+.stat-chip button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.stat-chip-edit { padding: 6px 4px 6px 10px; font-variant-numeric: tabular-nums; border-radius: 999px 0 0 999px; }
+.stat-chip-x { padding: 6px 9px 6px 4px; color: var(--muted) !important; font-size: 0.95rem !important; border-radius: 0 999px 999px 0; }
+.stat-chip-x:hover { color: var(--text) !important; }
+.stat-panel { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0 0 2px; border: 0;
+  min-width: 0; }
+.stat-panel[hidden] { display: none; }
+.stat-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+.stat-row-label { width: 3.8em; flex: none; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-row input { width: 5.5em; padding: 4px 6px; font-variant-numeric: tabular-nums; }
+.stat-row-x { font: inherit; font-size: 1.05rem; line-height: 1; color: var(--muted); background: none; border: 0;
+  padding: 4px 6px; cursor: pointer; border-radius: 6px; }
+.stat-row-x:hover { color: var(--text); }
+.stat-panel-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 0.8rem; }
+.stat-add { font-size: 0.85rem; padding: 4px 6px; }
+.stat-clear { font: inherit; color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.stat-clear:hover { text-decoration: underline; text-underline-offset: 3px; }
+.stat-toggle:focus-visible, .stat-chip button:focus-visible, .stat-row-x:focus-visible, .stat-clear:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .stat-toggle svg { transition: none; } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* While new filters load, the old results fade back so it's clear they're about to change. */
+.filters ~ .player-table, .filters ~ .player-list, .filters ~ .players-count { transition: opacity 0.15s ease 0.1s; }
+.filters[data-pending] ~ .player-table, .filters[data-pending] ~ .player-list, .filters[data-pending] ~ .players-count { opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) { .filters ~ * { transition: none !important; } }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 /* Players: a table on wide screens, a ranked list on phones. */
 .table-tools { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }

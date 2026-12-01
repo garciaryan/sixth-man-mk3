@@ -25,7 +25,7 @@ const input = { players, games, modifiers: mods, teams, myTeamKey: "t.1", range,
 const q = (over: Partial<PlayersQuery> = {}) => ({ ...parsePlayersQuery(new URLSearchParams()), ...over });
 
 test("query defaults and bad values fall back", () => {
-  assert.deepEqual(parsePlayersQuery(new URLSearchParams()), { window: "season", owner: "all", pos: null, minGp: 1, q: "", sort: "fptsPerGame", dir: "desc" });
+  assert.deepEqual(parsePlayersQuery(new URLSearchParams()), { window: "season", owner: "all", pos: null, minGp: 1, ranges: {}, q: "", sort: "fptsPerGame", dir: "desc" });
   const bad = parsePlayersQuery(new URLSearchParams("window=bogus&minGp=-3&dir=sideways&sort=evil&pos=QB"));
   assert.equal(bad.window, "season");
   assert.equal(bad.minGp, 1);
@@ -33,6 +33,21 @@ test("query defaults and bad values fall back", () => {
   assert.equal(bad.sort, "fptsPerGame");
   assert.equal(bad.pos, null);
   assert.equal(parsePlayersQuery(new URLSearchParams("sort=stat:15&dir=asc&window=l7&minGp=3")).sort, "stat:15");
+});
+
+test("min and max ranges parse from the URL; bad keys and values are ignored", () => {
+  const sp = new URLSearchParams("min.fptsPerGame=20&max.fptsPerGame=40.5&max.gp=3&min.stat:12=-1&min.evil=5&max.pctOwned=abc&min.pctOwned=");
+  assert.deepEqual(parsePlayersQuery(sp).ranges, { fptsPerGame: { min: 20, max: 40.5 }, gp: { max: 3 }, "stat:12": { min: -1 } });
+});
+
+test("ranges filter on any column, and a missing value never passes", () => {
+  const keys = (over: Partial<PlayersQuery>) => buildRows(input, q({ minGp: 0, ...over })).map((r) => r.playerKey).sort();
+  assert.deepEqual(keys({ ranges: { fptsPerGame: { min: 20 } } }), ["a", "b"]);
+  assert.deepEqual(keys({ ranges: { fptsPerGame: { min: 20, max: 26 } } }), ["a"]);
+  assert.deepEqual(keys({ ranges: { gp: { max: 1 } } }), ["c", "d"]);
+  assert.deepEqual(keys({ ranges: { "stat:12": { min: 30 } } }), ["b"]);
+  assert.deepEqual(keys({ ranges: { fpts: { max: 1000 } } }), ["a", "b", "c"]); // d has no FP: 0 games
+  assert.deepEqual(keys({ ranges: { pctOwned: { min: 0 } } }), []); // nobody's % rostered is known here
 });
 
 test("default ranking is FP/G descending with ranks 1..n", () => {
@@ -63,6 +78,7 @@ test("position, search and minimum games", () => {
   assert.deepEqual(buildRows(input, q({ pos: "G" })).map((r) => r.playerKey), ["a"]);
   assert.deepEqual(buildRows(input, q({ pos: "F", minGp: 0 })).map((r) => r.playerKey), ["c", "d"]);
   assert.deepEqual(buildRows(input, q({ q: "bRaVo" })).map((r) => r.playerKey), ["b"]);
+  assert.deepEqual(buildRows(input, q({ q: "charly" })).map((r) => r.playerKey), ["c"]); // fuzzy
   assert.deepEqual(buildRows(input, q({ minGp: 3 })).map((r) => r.playerKey), ["b"]);
 });
 

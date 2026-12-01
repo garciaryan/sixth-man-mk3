@@ -1,9 +1,10 @@
 import { getGames } from "@/lib/store.ts";
 import { WINDOWS, WINDOW_LABELS, windowRange } from "@/lib/dates.ts";
-import { buildRows, formSortFields, parsePlayersQuery, POSITIONS } from "@/lib/view/players.ts";
+import { buildRows, defaultMinGpFor, formSortFields, parsePlayersQuery, POSITIONS } from "@/lib/view/players.ts";
 import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts";
 import { fmt, fmtTrend } from "@/lib/format.ts";
 import { PlayerTable, type TableColumn } from "@/components/PlayerTable.tsx";
+import { PlayerFilters } from "@/components/PlayerFilters.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -49,37 +50,22 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
   return (
     <main className="page">
       <h1>Players</h1>
-      <form className="filters" method="get">
-        <label>Window
-          <select name="window" defaultValue={q.window}>
-            {WINDOWS.map((w) => <option key={w} value={w}>{WINDOW_LABELS[w]}</option>)}
-          </select>
-        </label>
-        <label>Owner
-          <select name="owner" defaultValue={q.owner}>
-            <option value="all">All players</option>
-            <option value="fa">Free agents</option>
-            {myTeamKey && <option value="mine">My team</option>}
-            <option value="watched">Watched</option>
-            {teams.map((t) => <option key={t.teamKey} value={t.teamKey}>{t.name}</option>)}
-          </select>
-        </label>
-        <label>Position
-          <select name="pos" defaultValue={q.pos ?? ""}>
-            <option value="">Any</option>
-            {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
-        </label>
-        <label>Min GP
-          <input name="minGp" type="number" min={0} defaultValue={q.minGp} style={{ width: 70 }} />
-        </label>
-        <label>Search
-          <input name="q" type="search" defaultValue={q.q} placeholder="Player name" />
-        </label>
-        {formSortFields(sp).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-        <button className="button">Apply</button>
-      </form>
-      <p className="muted" style={{ fontSize: "0.85rem", margin: "4px 0" }}>
+      <PlayerFilters
+        window={q.window} owner={q.owner} pos={q.pos ?? ""} q={q.q}
+        minGp={q.minGp} defaultMinGp={defaultMinGpFor(q.owner)} ranges={q.ranges}
+        rangeFields={columns.map((c) => ({ key: c.key, label: c.label, title: c.title }))}
+        windows={WINDOWS.map((w) => ({ value: w, label: WINDOW_LABELS[w] }))}
+        owners={[
+          { value: "all", label: "All players" },
+          { value: "fa", label: "Free agents" },
+          ...(myTeamKey ? [{ value: "mine", label: "My team" }] : []),
+          { value: "watched", label: "Watched" },
+          ...teams.map((t) => ({ value: t.teamKey, label: t.name })),
+        ]}
+        positions={POSITIONS}
+        sortFields={formSortFields(sp)}
+      />
+      <p className="muted players-count" style={{ fontSize: "0.85rem", margin: "4px 0" }}>
         {rows.length} players · {WINDOW_LABELS[q.window]} ({range.from} to {range.to}) · scored with {league.name}&apos;s point values
       </p>
       <PlayerTable
