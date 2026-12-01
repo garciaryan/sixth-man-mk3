@@ -21,11 +21,11 @@ const games = new Map<string, GameRow[]>([
   ["c", [g("2026-10-22", 10)]],                                  // 10 FP/G, 1 GP
 ]);                                                               // d: 0 GP
 const teams = [{ teamKey: "t.1", name: "Garcia Guards", managerGuids: [], logoUrl: null }, { teamKey: "t.2", name: "Paint Patrol", managerGuids: [], logoUrl: null }];
-const input = { players, games, modifiers: mods, teams, myTeamKey: "t.1", range };
+const input = { players, games, modifiers: mods, teams, myTeamKey: "t.1", range, watched: new Set<string>() };
 const q = (over: Partial<PlayersQuery> = {}) => ({ ...parsePlayersQuery(new URLSearchParams()), ...over });
 
 test("query defaults and bad values fall back", () => {
-  assert.deepEqual(parsePlayersQuery(new URLSearchParams()), { window: "season", owner: "all", pos: null, minGp: 1, q: "", sort: "fptsPerGame", dir: "desc" });
+  assert.deepEqual(parsePlayersQuery(new URLSearchParams()), { window: "season", owner: "all", pos: null, minGp: 1, q: "", sort: "fptsPerGame", dir: "desc", injured: false });
   const bad = parsePlayersQuery(new URLSearchParams("window=bogus&minGp=-3&dir=sideways&sort=evil&pos=QB"));
   assert.equal(bad.window, "season");
   assert.equal(bad.minGp, 1);
@@ -72,4 +72,28 @@ test("sorting by name, games and a stat", () => {
   assert.deepEqual(buildRows(input, q({ sort: "name", dir: "asc" })).map((r) => r.playerKey), ["a", "b", "c"]);
   assert.deepEqual(buildRows(input, q({ sort: "gp" })).map((r) => r.playerKey), ["b", "a", "c"]);
   assert.deepEqual(buildRows(input, q({ sort: "stat:12", dir: "asc" })).map((r) => r.playerKey), ["c", "a", "b"]);
+});
+
+test("injured=1 turns on the injured filter", () => {
+  assert.equal(parsePlayersQuery(new URLSearchParams("injured=1")).injured, true);
+  assert.equal(parsePlayersQuery(new URLSearchParams("injured=yes")).injured, false);
+});
+
+test("owner=watched keeps only the manager's watched players", () => {
+  const rows = buildRows({ ...input, watched: new Set(["a", "c"]) }, q({ owner: "watched" }));
+  assert.deepEqual(rows.map((r) => r.playerKey).sort(), ["a", "c"]);
+  assert.ok(rows.every((r) => r.watched));
+  assert.deepEqual(buildRows(input, q({ owner: "watched" })), []);
+});
+
+test("rows say whether the player is watched", () => {
+  const rows = buildRows({ ...input, watched: new Set(["b"]) }, q());
+  assert.equal(rows.find((r) => r.playerKey === "b")!.watched, true);
+  assert.equal(rows.find((r) => r.playerKey === "a")!.watched, false);
+});
+
+test("injured keeps only players with a status, and combines with ownership", () => {
+  const hurt = players.map((p) => (p.playerKey === "b" || p.playerKey === "a" ? { ...p, injuryStatus: "GTD" } : p));
+  assert.deepEqual(buildRows({ ...input, players: hurt }, q({ injured: true })).map((r) => r.playerKey), ["b", "a"]);
+  assert.deepEqual(buildRows({ ...input, players: hurt }, q({ injured: true, owner: "fa" })).map((r) => r.playerKey), ["b"]);
 });

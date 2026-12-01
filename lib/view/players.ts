@@ -7,17 +7,18 @@ export const POSITIONS = ["PG", "SG", "G", "SF", "PF", "F", "C"];
 
 export type PlayersQuery = {
   window: WindowId;
-  owner: "all" | "fa" | "mine" | string; // or a team key
+  owner: "all" | "fa" | "mine" | "watched" | string; // or a team key
   pos: string | null;
   minGp: number;
   q: string;
   sort: string; // "fptsPerGame" | "fpts" | "gp" | "name" | "stat:<id>"
   dir: "asc" | "desc";
+  injured: boolean; // only players with an injury status
 };
 
 export type PlayerRow = {
   rank: number; playerKey: string; name: string; nbaTeam: string; positions: string[]; injuryStatus: string | null;
-  headshotUrl: string | null; ownerName: string; agg: Aggregate;
+  headshotUrl: string | null; ownerName: string; agg: Aggregate; watched: boolean;
 };
 
 const SORTS = /^(fptsPerGame|fpts|gp|name|stat:\d+)$/;
@@ -35,6 +36,7 @@ export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
     q: (sp.get("q") ?? "").trim(),
     sort: SORTS.test(sort) ? sort : "fptsPerGame",
     dir: sp.get("dir") === "asc" ? "asc" : "desc",
+    injured: sp.get("injured") === "1",
   };
 }
 
@@ -49,7 +51,7 @@ function sortValue(row: PlayerRow, sort: string): number | string | null {
 export function buildRows(
   input: {
     players: Player[]; games: Map<string, GameRow[]>; modifiers: StatMap; teams: Team[]; myTeamKey: string | null;
-    range: { from: string; to: string };
+    range: { from: string; to: string }; watched: Set<string>;
   },
   q: PlayersQuery,
 ): PlayerRow[] {
@@ -59,14 +61,16 @@ export function buildRows(
   for (const p of input.players) {
     if (q.owner === "fa" && p.ownerTeamKey) continue;
     if (q.owner === "mine" && (!input.myTeamKey || p.ownerTeamKey !== input.myTeamKey)) continue;
-    if (!["all", "fa", "mine"].includes(q.owner) && p.ownerTeamKey !== q.owner) continue;
+    if (q.owner === "watched" && !input.watched.has(p.playerKey)) continue;
+    if (!["all", "fa", "mine", "watched"].includes(q.owner) && p.ownerTeamKey !== q.owner) continue;
+    if (q.injured && !p.injuryStatus) continue;
     if (q.pos && !p.positions.includes(q.pos)) continue;
     if (needle && !p.name.toLowerCase().includes(needle)) continue;
     const agg = aggregate(input.games.get(p.playerKey) ?? [], input.range, input.modifiers);
     if (agg.gp < q.minGp) continue;
     rows.push({
       rank: 0, playerKey: p.playerKey, name: p.name, nbaTeam: p.nbaTeam, positions: p.positions, injuryStatus: p.injuryStatus,
-      headshotUrl: p.headshotUrl, ownerName: p.ownerTeamKey ? teamName.get(p.ownerTeamKey) ?? "Another team" : "Free agent", agg,
+      headshotUrl: p.headshotUrl, watched: input.watched.has(p.playerKey), ownerName: p.ownerTeamKey ? teamName.get(p.ownerTeamKey) ?? "Another team" : "Free agent", agg,
     });
   }
   const sign = q.dir === "asc" ? 1 : -1;

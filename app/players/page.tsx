@@ -13,7 +13,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
   const raw = await searchParams;
   const sp = new URLSearchParams(Object.entries(raw).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : [])));
   const q = parsePlayersQuery(sp);
-  const { db, league, players, teams, myTeamKey } = await loadLeagueContext();
+  const { db, league, players, teams, myTeamKey, watched } = await loadLeagueContext();
   if (!league) {
     return (
       <main className="page">
@@ -24,7 +24,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
   }
 
   const range = windowRange(q.window, new Date(), league.startDate);
-  const rows = buildRows({ players, games: getGames(db, null, range.from, range.to), modifiers: league.modifiers, teams, myTeamKey, range }, q);
+  const rows = buildRows({ players, games: getGames(db, null, range.from, range.to), modifiers: league.modifiers, teams, myTeamKey, range, watched }, q);
   const cats = scoringCategories(league);
 
   const columns: TableColumn[] = [
@@ -58,6 +58,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
             <option value="all">All players</option>
             <option value="fa">Free agents</option>
             {myTeamKey && <option value="mine">My team</option>}
+            <option value="watched">Watched</option>
             {teams.map((t) => <option key={t.teamKey} value={t.teamKey}>{t.name}</option>)}
           </select>
         </label>
@@ -72,6 +73,9 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
         </label>
         <label>Search
           <input name="q" type="search" defaultValue={q.q} placeholder="Player name" />
+        </label>
+        <label className="check">
+          <input name="injured" type="checkbox" value="1" defaultChecked={q.injured} /> Injured only
         </label>
         <input type="hidden" name="sort" value={q.sort} />
         <input type="hidden" name="dir" value={q.dir} />
