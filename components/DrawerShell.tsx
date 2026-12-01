@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { isCurrent, type NavItem, type NavModel } from "@/lib/view/nav.ts";
 import { Icon } from "./icons.tsx";
@@ -14,6 +14,27 @@ function Logo({ url, name, size }: { url: string | null | undefined; name: strin
 /** The drawer around every signed-in page: always open on wide screens, a slide-over behind ☰ on narrow ones. */
 export function DrawerShell({ model, statsThrough, children }: { model: NavModel; statsThrough: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  // Below 900px the drawer is a slide-over: hidden from keyboard and screen readers while closed (inert), a modal while
+  // open. Widening the window past 900px closes it, so the desktop page never stays scroll-locked.
+  const [narrow, setNarrow] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 899px)");
+    const sync = () => {
+      setNarrow(mq.matches);
+      if (!mq.matches) setOpen(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  useEffect(() => {
+    if (open) closeBtn.current?.focus();
+    else if (wasOpen.current) menuBtn.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
   const pathname = usePathname();
   const search = useSearchParams();
 
@@ -42,21 +63,22 @@ export function DrawerShell({ model, statsThrough, children }: { model: NavModel
 
   return (
     <div className={`app${open ? " drawer-open" : ""}`}>
-      <div className="topbar">
-        <button type="button" className="topbar-btn" aria-label="Open menu" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen(true)}>
+      <div className="topbar" inert={narrow && open}>
+        <button ref={menuBtn} type="button" className="topbar-btn" aria-label="Open menu" aria-expanded={open} aria-controls="drawer" onClick={() => setOpen(true)}>
           <Icon name="menu" size={22} />
         </button>
         <span className="topbar-title">{model.header.title}</span>
       </div>
       <div className="drawer-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />
-      <aside id="drawer" className="drawer" aria-label="Main">
+      <aside id="drawer" className="drawer" aria-label="Main" inert={narrow && !open}
+        role={narrow && open ? "dialog" : undefined} aria-modal={narrow && open ? true : undefined}>
         <div className="drawer-head">
           <Logo url={model.header.logoUrl} name={model.header.title} size={38} />
           <div style={{ minWidth: 0 }}>
             <div className="drawer-title">{model.header.title}</div>
             <div className="drawer-sub">{model.header.subtitle}</div>
           </div>
-          <button type="button" className="topbar-btn drawer-close" aria-label="Close menu" onClick={() => setOpen(false)}>
+          <button ref={closeBtn} type="button" className="topbar-btn drawer-close" aria-label="Close menu" onClick={() => setOpen(false)}>
             <Icon name="close" />
           </button>
         </div>
@@ -78,7 +100,7 @@ export function DrawerShell({ model, statsThrough, children }: { model: NavModel
           </form>
         </div>
       </aside>
-      <div className="app-main">{children}</div>
+      <div className="app-main" inert={narrow && open}>{children}</div>
     </div>
   );
 }

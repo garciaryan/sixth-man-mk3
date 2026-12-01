@@ -97,3 +97,13 @@ test("injured keeps only players with a status, and combines with ownership", ()
   assert.deepEqual(buildRows({ ...input, players: hurt }, q({ injured: true })).map((r) => r.playerKey), ["b", "a"]);
   assert.deepEqual(buildRows({ ...input, players: hurt }, q({ injured: true, owner: "fa" })).map((r) => r.playerKey), ["b"]);
 });
+
+test("watched, my team and injured lists include players with no games unless Min GP is set", () => {
+  assert.equal(parsePlayersQuery(new URLSearchParams("owner=watched")).minGp, 0);
+  assert.equal(parsePlayersQuery(new URLSearchParams("owner=mine")).minGp, 0);
+  assert.equal(parsePlayersQuery(new URLSearchParams("injured=1")).minGp, 0);
+  assert.equal(parsePlayersQuery(new URLSearchParams("owner=watched&minGp=2")).minGp, 2);
+  assert.equal(parsePlayersQuery(new URLSearchParams("owner=fa")).minGp, 1);
+  const rows = buildRows({ ...input, watched: new Set(["a", "d"]) }, parsePlayersQuery(new URLSearchParams("owner=watched")));
+  assert.deepEqual(rows.map((r) => r.playerKey), ["a", "d"]); // d has 0 GP
+});

@@ -25,14 +25,17 @@ const SORTS = /^(fptsPerGame|fpts|gp|name|stat:\d+)$/;
 
 export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
   const window = sp.get("window");
-  const minGp = Number(sp.get("minGp") ?? 1);
+  // Lists a manager curates (their team, watched, injured) show players who haven't played yet, unless asked otherwise.
+  const curated = ["mine", "watched"].includes(sp.get("owner") ?? "") || sp.get("injured") === "1";
+  const defaultMinGp = curated ? 0 : 1;
+  const minGp = Number(sp.get("minGp") ?? defaultMinGp);
   const pos = sp.get("pos");
   const sort = sp.get("sort") ?? "";
   return {
     window: isWindowId(window) ? window : "season",
     owner: sp.get("owner") || "all",
     pos: pos && POSITIONS.includes(pos) ? pos : null,
-    minGp: Number.isInteger(minGp) && minGp >= 0 ? minGp : 1,
+    minGp: Number.isInteger(minGp) && minGp >= 0 ? minGp : defaultMinGp,
     q: (sp.get("q") ?? "").trim(),
     sort: SORTS.test(sort) ? sort : "fptsPerGame",
     dir: sp.get("dir") === "asc" ? "asc" : "desc",
