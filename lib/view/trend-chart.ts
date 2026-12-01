@@ -32,7 +32,8 @@ export function chartLayout(
   const days = Math.max(1, dayIndex(range.to, range.from));
   const all = trend.flat().map((p) => p.fpts);
   const lo = Math.min(0, ...all);
-  const hi = all.length && Math.max(...all) > lo ? Math.max(...all) : lo + 10;
+  const top = Math.max(0, ...all);
+  const hi = top > lo ? top : lo + 10;
   const x = (date: string) => r1(pad + (dayIndex(date, range.from) / days) * (width - 2 * pad));
   const y = (v: number) => r1(pad + ((hi - v) / (hi - lo)) * (height - 2 * pad));
 
@@ -42,7 +43,7 @@ export function chartLayout(
     return { line, dots };
   });
 
-  const step = niceStep((hi - lo) / 4);
+  const step = Math.max(1, niceStep((hi - lo) / 4)); // whole-point ticks, so labels never repeat
   const yTicks: ChartLayout["yTicks"] = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) yTicks.push({ y: y(v), label: String(Math.round(v)) });
 
@@ -53,4 +54,21 @@ export function chartLayout(
     xTicks.push({ x: x(date), label: fmtDate(date) });
   }
   return { width, height, series, xTicks, yTicks, zeroY: y(0) };
+}
+
+const TAP_RADIUS = 16; // px: how far from a game a tap may land and still pick it
+
+/** The visible game closest to (x, y) in chart coordinates, within TAP_RADIUS; one handler for the whole chart, so
+ * crowded late-season games stay tappable. */
+export function nearestDot(layout: ChartLayout, hidden: Set<number>, x: number, y: number): { series: number; date: string } | null {
+  let best: { series: number; date: string } | null = null;
+  let bestDist = TAP_RADIUS ** 2;
+  layout.series.forEach((s, i) => {
+    if (hidden.has(i)) return;
+    for (const d of s.dots) {
+      const dist = (d.x - x) ** 2 + (d.y - y) ** 2;
+      if (dist <= bestDist) [best, bestDist] = [{ series: i, date: d.date }, dist];
+    }
+  });
+  return best;
 }

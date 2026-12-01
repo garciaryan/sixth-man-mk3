@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chartLayout } from "../lib/view/trend-chart.ts";
+import { chartLayout, nearestDot } from "../lib/view/trend-chart.ts";
 import type { TrendPoint } from "../lib/view/compare.ts";
 
 const size = { width: 640, height: 240, pad: 28 };
@@ -65,4 +65,26 @@ test("narrow charts space date ticks two weeks apart so labels don't collide", (
   const l = chartLayout([[]], range, { width: 320, height: 200, pad: 28 });
   assert.deepEqual(l.xTicks.map((t) => t.label), ["Oct 20", "Nov 3", "Nov 17"]);
   for (let i = 1; i < l.xTicks.length; i++) assert.ok(l.xTicks[i].x - l.xTicks[i - 1].x >= 56);
+});
+
+test("all-negative games still show zero on the scale", () => {
+  const l = chartLayout([[pt("2026-10-20", -5), pt("2026-10-21", -1)]], range, size);
+  assert.ok(l.zeroY >= size.pad && l.zeroY <= size.height - size.pad);
+  assert.ok(l.yTicks.some((t) => t.label === "0"));
+  assert.equal(l.zeroY, size.pad); // 0 is the top of the scale
+});
+
+test("tiny scores never repeat a y-axis label", () => {
+  const l = chartLayout([[pt("2026-10-20", 0), pt("2026-10-21", 1.5)]], range, size);
+  const labels = l.yTicks.map((t) => t.label);
+  assert.equal(new Set(labels).size, labels.length);
+});
+
+test("a tap picks the nearest visible game, skipping hidden players", () => {
+  const l = chartLayout([[pt("2026-10-20", 10)], [pt("2026-10-21", 10)]], range, size);
+  const [a, b] = [l.series[0].dots[0], l.series[1].dots[0]];
+  assert.deepEqual(nearestDot(l, new Set(), a.x + 1, a.y), { series: 0, date: "2026-10-20" });
+  assert.deepEqual(nearestDot(l, new Set(), b.x, b.y + 3), { series: 1, date: "2026-10-21" });
+  assert.deepEqual(nearestDot(l, new Set([1]), b.x, b.y), { series: 0, date: "2026-10-20" });
+  assert.equal(nearestDot(l, new Set(), size.width - size.pad, size.pad), null); // nothing within reach
 });

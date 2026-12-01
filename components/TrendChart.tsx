@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { TrendPoint } from "@/lib/view/compare.ts";
-import { chartLayout, seriesColor, type ChartDot } from "@/lib/view/trend-chart.ts";
+import { chartLayout, nearestDot, seriesColor, type ChartDot } from "@/lib/view/trend-chart.ts";
 import { fmt, fmtDate } from "@/lib/format.ts";
 
 const PAD = 28;
@@ -27,6 +27,13 @@ export function TrendChart({ names, trend, range }: { names: string[]; trend: Tr
   const layout = chartLayout(trend, range, size);
   const dot = picked && layout.series[picked.series].dots.find((d) => d.date === picked.date);
   const active: { series: number; dot: ChartDot } | null = picked && dot ? { series: picked.series, dot } : null;
+  // One handler for the whole chart picks the nearest visible game, so crowded games stay tappable.
+  const pick = (e: React.PointerEvent<SVGSVGElement> | React.MouseEvent<SVGSVGElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const scale = layout.width / box.width;
+    const hit = nearestDot(layout, hidden, (e.clientX - box.left) * scale, (e.clientY - box.top) * scale);
+    if (hit) setActive(hit);
+  };
   const toggle = (i: number) => {
     setHidden((h) => {
       const next = new Set(h);
@@ -53,7 +60,7 @@ export function TrendChart({ names, trend, range }: { names: string[]; trend: Tr
           : "5-game rolling FP · hover or tap a game"}
       </div>
       <div ref={wrap}>
-      <svg viewBox={`0 0 ${layout.width} ${layout.height}`} width="100%" role="img"
+      <svg viewBox={`0 0 ${layout.width} ${layout.height}`} width="100%" role="img" onPointerMove={pick} onClick={pick}
         aria-label={`Fantasy points per game, ${fmtDate(range.from)} to ${fmtDate(range.to)}`}>
         {layout.yTicks.map((t) => (
           <g key={t.label}>
@@ -72,10 +79,6 @@ export function TrendChart({ names, trend, range }: { names: string[]; trend: Tr
           </g>
         ))}
         {active && <circle cx={active.dot.x} cy={active.dot.y} r={5} fill={seriesColor(active.series)} stroke="var(--surface)" strokeWidth={2} />}
-        {layout.series.map((s, i) => hidden.has(i) ? null : s.dots.map((d) => (
-          <circle key={`${i}-${d.date}`} cx={d.x} cy={d.y} r={8} fill="transparent"
-            onPointerEnter={() => setActive({ series: i, date: d.date })} onClick={() => setActive({ series: i, date: d.date })} />
-        )))}
       </svg>
       </div>
     </section>
