@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
+import { Headshot } from "./Headshot.tsx";
 
 export type TableColumn = { key: string; label: string; title?: string; stat?: boolean };
 export type TableRow = {
-  rank: number; playerKey: string; name: string; meta: string; injury: string | null; owner: string;
+  rank: number; playerKey: string; name: string; headshotUrl: string | null; meta: string; injury: string | null; owner: string;
   cells: Record<string, string>;
 };
 
@@ -63,9 +64,14 @@ export function PlayerTable(props: {
                 </td>
                 <td className="num muted">{r.rank}</td>
                 <td>
-                  <a href={`/player/${r.playerKey}`}>{r.name}</a>
-                  {r.injury && <span className="badge">{r.injury}</span>}
-                  <div className="muted" style={{ fontSize: "0.8rem" }}>{r.meta}</div>
+                  <div className="player-cell">
+                    <Headshot url={r.headshotUrl} size={28} />
+                    <div>
+                      <a href={`/player/${r.playerKey}`}>{r.name}</a>
+                      {r.injury && <span className="badge">{r.injury}</span>}
+                      <div className="muted" style={{ fontSize: "0.8rem" }}>{r.meta}</div>
+                    </div>
+                  </div>
                 </td>
                 <td className="col-stat" style={{ fontSize: "0.85rem" }}>{r.owner}</td>
                 {props.columns.map((c) => (

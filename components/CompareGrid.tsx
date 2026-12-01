@@ -2,6 +2,7 @@ import type { CompareRow } from "@/lib/view/compare.ts";
 import type { Player } from "@/lib/yahoo/parse.ts";
 import { fmt } from "@/lib/format.ts";
 import { Sparkline } from "./Sparkline.tsx";
+import { Headshot } from "./Headshot.tsx";
 
 const GROUPS: { id: CompareRow["group"]; title: string; digits: number }[] = [
   { id: "fpts", title: "Fantasy points per game", digits: 1 },
@@ -18,6 +19,7 @@ export function CompareGrid({ columns, rows, spark, windowLabel }: { columns: Pl
             <th />
             {columns.map((p) => (
               <th key={p.playerKey} className="num" style={{ verticalAlign: "bottom" }}>
+                <Headshot url={p.headshotUrl} size={48} />
                 <a href={`/player/${p.playerKey}`} style={{ color: "var(--text)", fontSize: "0.95rem" }}>{p.name}</a>
                 {p.injuryStatus && <span className="badge">{p.injuryStatus}</span>}
                 <div className="muted" style={{ fontWeight: 400 }}>{p.nbaTeam} · {p.positions.join(", ")}</div>

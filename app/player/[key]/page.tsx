@@ -5,6 +5,7 @@ import { aggregate } from "@/lib/scoring.ts";
 import { gameLogRows } from "@/lib/view/players.ts";
 import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts";
 import { fmt, fmtDate } from "@/lib/format.ts";
+import { Headshot } from "@/components/Headshot.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +22,16 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
 
   return (
     <main className="page">
-      <h1>
-        {player.name}
-        {player.injuryStatus && <span className="badge">{player.injuryStatus}</span>}
-      </h1>
-      <p className="muted">{player.nbaTeam} · {player.positions.join(", ")} · {owner}</p>
+      <div className="player-cell" style={{ gap: 14, marginBottom: 12 }}>
+        <Headshot url={player.headshotUrl} size={72} />
+        <div>
+          <h1 style={{ margin: 0 }}>
+            {player.name}
+            {player.injuryStatus && <span className="badge">{player.injuryStatus}</span>}
+          </h1>
+          <p className="muted" style={{ margin: "4px 0 0" }}>{player.nbaTeam} · {player.positions.join(", ")} · {owner}</p>
+        </div>
+      </div>
 
       <div className="tiles">
         {WINDOWS.map((w) => {

@@ -17,7 +17,7 @@ export type PlayersQuery = {
 
 export type PlayerRow = {
   rank: number; playerKey: string; name: string; nbaTeam: string; positions: string[]; injuryStatus: string | null;
-  ownerName: string; agg: Aggregate;
+  headshotUrl: string | null; ownerName: string; agg: Aggregate;
 };
 
 const SORTS = /^(fptsPerGame|fpts|gp|name|stat:\d+)$/;
@@ -66,7 +66,7 @@ export function buildRows(
     if (agg.gp < q.minGp) continue;
     rows.push({
       rank: 0, playerKey: p.playerKey, name: p.name, nbaTeam: p.nbaTeam, positions: p.positions, injuryStatus: p.injuryStatus,
-      ownerName: p.ownerTeamKey ? teamName.get(p.ownerTeamKey) ?? "Another team" : "Free agent", agg,
+      headshotUrl: p.headshotUrl, ownerName: p.ownerTeamKey ? teamName.get(p.ownerTeamKey) ?? "Another team" : "Free agent", agg,
     });
   }
   const sign = q.dir === "asc" ? 1 : -1;

@@ -42,6 +42,12 @@ test("default ranking is FP/G descending with ranks 1..n", () => {
   assert.equal(rows[1].ownerName, "Garcia Guards");
 });
 
+test("rows carry the player's headshot", () => {
+  const withShot = { ...input, players: [{ ...players[1], headshotUrl: "u" }] };
+  assert.equal(buildRows(withShot, q())[0].headshotUrl, "u");
+  assert.equal(buildRows(input, q())[0].headshotUrl, null);
+});
+
 test("players with no games sort last in both directions", () => {
   assert.equal(buildRows(input, q({ minGp: 0 })).at(-1)!.playerKey, "d");
   assert.equal(buildRows(input, q({ minGp: 0, dir: "asc" })).at(-1)!.playerKey, "d");
