@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import { Headshot } from "./Headshot.tsx";
+import { WatchStar } from "./WatchStar.tsx";
 
 export type TableColumn = { key: string; label: string; title?: string; stat?: boolean };
 export type TableRow = {
-  rank: number; playerKey: string; name: string; headshotUrl: string | null; meta: string; injury: string | null; owner: string;
+  rank: number; playerKey: string; name: string; headshotUrl: string | null; watched: boolean; meta: string; injury: string | null; owner: string;
   cells: Record<string, string>;
 };
 
@@ -65,6 +66,7 @@ export function PlayerTable(props: {
                 <td className="num muted">{r.rank}</td>
                 <td>
                   <div className="player-cell">
+                    <WatchStar playerKey={r.playerKey} name={r.name} initial={r.watched} />
                     <Headshot url={r.headshotUrl} size={28} />
                     <div>
                       <a href={`/player/${r.playerKey}`}>{r.name}</a>

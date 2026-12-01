@@ -6,12 +6,13 @@ import { gameLogRows } from "@/lib/view/players.ts";
 import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts";
 import { fmt, fmtDate } from "@/lib/format.ts";
 import { Headshot } from "@/components/Headshot.tsx";
+import { WatchStar } from "@/components/WatchStar.tsx";
 
 export const dynamic = "force-dynamic";
 
 export default async function PlayerPage({ params }: { params: Promise<{ key: string }> }) {
   const key = decodeURIComponent((await params).key);
-  const { db, league, players, teams } = await loadLeagueContext();
+  const { db, league, players, teams, watched } = await loadLeagueContext();
   const player = players.find((p) => p.playerKey === key);
   if (!league || !player) notFound();
 
@@ -27,6 +28,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
         <div>
           <h1 style={{ margin: 0 }}>
             {player.name}
+            <WatchStar playerKey={player.playerKey} name={player.name} initial={watched.has(player.playerKey)} />
             {player.injuryStatus && <span className="badge">{player.injuryStatus}</span>}
           </h1>
           <p className="muted" style={{ margin: "4px 0 0" }}>{player.nbaTeam} · {player.positions.join(", ")} · {owner}</p>

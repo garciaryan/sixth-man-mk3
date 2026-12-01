@@ -4,6 +4,7 @@ import { buildCompare, parseCompareKeys } from "@/lib/view/compare.ts";
 import { loadLeagueContext } from "@/lib/view/league-data.ts";
 import { CompareGrid } from "@/components/CompareGrid.tsx";
 import { Headshot } from "@/components/Headshot.tsx";
+import { WatchStar } from "@/components/WatchStar.tsx";
 import { seriesColor } from "@/lib/view/trend-chart.ts";
 import { TrendChart } from "@/components/TrendChart.tsx";
 import { WindowTable } from "@/components/WindowTable.tsx";
@@ -20,7 +21,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   if ("error" in parsed) {
     return <main className="page"><h1>Compare</h1><p>{MESSAGES[parsed.error]} {back}</p></main>;
   }
-  const { db, league, players } = await loadLeagueContext();
+  const { db, league, players, watched } = await loadLeagueContext();
   if (!league) return <main className="page"><h1>Compare</h1><p className="muted">The first sync hasn&apos;t finished yet. {back}</p></main>;
 
   const now = new Date();
@@ -40,14 +41,16 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
         <>
           <div className="compare-heads">
             {c.columns.map((p, i) => (
-              <a key={p.playerKey} href={`/player/${p.playerKey}`} className="compare-head">
+              <div key={p.playerKey} className="compare-head">
                 <Headshot url={p.headshotUrl} size={48} />
                 <span>
-                  <span className="swatch" style={{ background: seriesColor(i) }} /><b>{p.name}</b>
+                  <span className="swatch" style={{ background: seriesColor(i) }} />
+                  <a href={`/player/${p.playerKey}`}><b>{p.name}</b></a>
                   {p.injuryStatus && <span className="badge">{p.injuryStatus}</span>}
+                  <WatchStar playerKey={p.playerKey} name={p.name} initial={watched.has(p.playerKey)} />
                   <span className="muted" style={{ display: "block", fontSize: "0.8rem" }}>{p.nbaTeam} · {p.positions.join(", ")}</span>
                 </span>
-              </a>
+              </div>
             ))}
           </div>
           <TrendChart names={c.columns.map((p) => p.name)} trend={c.trend} range={c.range} />

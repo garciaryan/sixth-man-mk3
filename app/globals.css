@@ -87,7 +87,8 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
 .compare-heads { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0 12px; }
-.compare-head { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; min-width: 0; }
+.compare-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.compare-head a { color: var(--text); text-decoration: none; }
 .trend { padding: 12px; }
 .trend svg { display: block; touch-action: manipulation; }
 .trend-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
@@ -99,3 +100,8 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 .trend-grid { stroke: var(--border); stroke-width: 1; }
 .trend-zero { stroke: var(--muted); stroke-width: 1; }
 .trend-tick { fill: var(--muted); font-size: 11px; font-family: var(--font-numeric); }
+.star { background: none; border: 0; padding: 2px; margin: 0 2px; cursor: pointer; color: var(--muted); line-height: 0;
+  vertical-align: middle; border-radius: 6px; }
+.star:hover { color: var(--text); }
+.star.on { color: #f5b301; }
+.star:focus-visible { outline: 2px solid var(--accent); }
