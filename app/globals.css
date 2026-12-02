@@ -1,41 +1,57 @@
 :root {
-  --bg: #f7f7f5;
+  /* Palette: coolors.co/050505-31afd4-813b7f-ed7d3a-8cd867. Sky blue leads (navigation, links, toggles); plum marks
+     the players you pick to compare; green is good and orange is bad; #050505 is the drawer and dark background. Where
+     a palette colour is too faint as text on a light background, light mode uses a deeper shade of it. */
+  --bg: #f6f7f9;
   --surface: #ffffff;
-  --text: #1b1d21;
-  --muted: #5f6570;
-  --border: #dfe1e5;
-  --accent: #6d28d9;
-  --accent-soft: #ede9fe;
-  --best: #dcfce7;
-  --warn-bg: #fef3c7;
-  --warn-text: #78350f;
-  --up: #15803d;
-  --down: #b91c1c;
-  --series-1: #2563eb;
-  --series-2: #d97706;
-  --series-3: #059669;
-  --series-4: #db2777;
+  --text: #111317;
+  --muted: #5d6470;
+  --border: #dfe2e8;
+  --accent: #176f8f;
+  --accent-fill: #31afd4;
+  --on-accent: #050505;
+  --accent-soft: #dcf1f8;
+  --pick: #813b7f;
+  --on-pick: #ffffff;
+  --pick-line: #813b7f;
+  --pick-soft: #f3e6f2;
+  --best: #e4f6da;
+  --warn-bg: #fde8da;
+  --warn-text: #8a3a0c;
+  --up: #34761a;
+  --down: #a94e17;
+  --series-1: #1a7fa3;
+  --series-2: #d4682a;
+  --series-3: #4f9a2c;
+  --series-4: #813b7f;
   --font-numeric: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light dark;
+  accent-color: var(--pick); /* the compare checkboxes */
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111214;
-    --surface: #1a1c1f;
-    --text: #e8e9eb;
-    --muted: #9aa0aa;
-    --border: #2d3036;
-    --accent: #a78bfa;
-    --accent-soft: #2e2547;
-    --best: #14532d;
-    --warn-bg: #422006;
-    --warn-text: #fde68a;
-    --up: #4ade80;
-    --down: #f87171;
-    --series-1: #60a5fa;
-    --series-2: #fbbf24;
-    --series-3: #34d399;
-    --series-4: #f472b6;
+    --bg: #050505;
+    --surface: #111317;
+    --text: #eef0f3;
+    --muted: #9aa1ad;
+    --border: #23262d;
+    --accent: #31afd4;
+    --accent-fill: #31afd4;
+    --on-accent: #050505;
+    --accent-soft: #0c2f3b;
+    --pick: #813b7f;
+    --on-pick: #ffffff;
+    --pick-line: #b066ad;
+    --pick-soft: #2b1429;
+    --best: #1d3a12;
+    --warn-bg: #3d1e0a;
+    --warn-text: #f5b48a;
+    --up: #8cd867;
+    --down: #ed7d3a;
+    --series-1: #31afd4;
+    --series-2: #ed7d3a;
+    --series-3: #8cd867;
+    --series-4: #c77fc4;
   }
 }
 * { box-sizing: border-box; }
@@ -55,7 +71,7 @@ h2 { font-size: 1.1rem; margin: 24px 0 8px; }
 .muted { color: var(--muted); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
 .button {
-  display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+  display: inline-block; background: var(--accent-fill); color: var(--on-accent); border: 0; border-radius: 8px;
   padding: 10px 16px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
 }
 .button:disabled { opacity: 0.5; cursor: default; }
@@ -127,7 +143,7 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 .ph-seg span { display: block; padding: 7px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--muted);
   white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
 .ph-seg:hover span { color: var(--text); }
-.ph-seg input:checked + span { background: var(--accent); color: #fff; }
+.ph-seg input:checked + span { background: var(--accent-fill); color: var(--on-accent); }
 .ph-seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ph-tools { grid-area: tools; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ph-search { position: relative; flex: 1 1 280px; max-width: 440px; display: flex; align-items: center; }
@@ -169,7 +185,7 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
     grid-template-areas: "pick rank shot id head" ". . key key more" "stats stats stats stats stats";
     column-gap: 8px; row-gap: 2px; align-items: center; padding: 10px 10px 8px 8px; border-bottom: 1px solid var(--border); }
   .pl-row:last-child { border-bottom: 0; }
-  .pl-row.picked { background: var(--accent-soft); }
+  .pl-row.picked { background: var(--pick-soft); }
   .pl-pick { grid-area: pick; display: grid; place-items: center; }
   .pl-pick input { width: 18px; height: 18px; margin: 0; }
   .pl-rank { grid-area: rank; text-align: center; color: var(--muted); font-size: 0.85rem; }
@@ -224,15 +240,19 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 
 /* Drawer navigation: dark in both themes. */
 .app { --drawer-w: 240px; min-height: 100vh; }
-.drawer { --d-bg: #0b0b0c; --d-text: #e4e4e7; --d-muted: #8b8b93; --d-hover: #18181b; --d-on: #232327; --d-line: #26262a;
-  background: var(--d-bg); color: var(--d-text); width: var(--drawer-w); height: 100vh; position: fixed; top: 0; left: 0;
-  display: flex; flex-direction: column; padding: 14px 10px; overflow-y: auto; z-index: 30; }
+.drawer { --d-bg: #050505; --d-text: #e4e4e7; --d-muted: #8b8b93; --d-hover: #18181b; --d-on: #232327; --d-line: #26262a;
+  background: var(--d-bg); color: var(--d-text); width: var(--drawer-w); position: fixed; top: 0; left: 0;
+  /* The visible height (dvh), not 100vh: on phones 100vh includes the area under the browser's toolbars, which pushed
+     the bottom of the drawer out of reach. 100vh stays as the fallback for browsers without dvh. */
+  height: 100vh; height: 100dvh;
+  display: flex; flex-direction: column; padding: 14px 10px calc(14px + env(safe-area-inset-bottom)); overflow-y: auto;
+  overscroll-behavior: contain; z-index: 30; }
 .drawer nav { display: flex; flex-direction: column; gap: 2px; }
 .drawer hr { border: 0; border-top: 1px solid var(--d-line); margin: 10px 8px; width: auto; }
 .drawer-head { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; }
 .drawer-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .drawer-sub { font-size: 0.8rem; color: var(--d-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.drawer-logo { flex: none; border-radius: 50%; object-fit: cover; background: #2e2547; color: #c4b5fd; display: inline-grid;
+.drawer-logo { flex: none; border-radius: 50%; object-fit: cover; background: #2b1429; color: #e0a8dd; display: inline-grid;
   place-items: center; font-weight: 700; }
 .drawer-item { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 9px; color: var(--d-text);
   text-decoration: none; font-size: 0.95rem; background: none; border: 0; width: 100%; font: inherit; cursor: pointer; text-align: left; }
@@ -277,7 +297,7 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 .bench-seats { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; min-width: 0; }
 .bench-seat { position: relative; flex: none; display: flex; align-items: center; height: 40px; min-width: 40px;
   border: 1.5px dashed color-mix(in srgb, var(--muted) 60%, transparent); border-radius: 999px; }
-.bench-seat.filled { gap: 6px; padding: 2px 4px 2px 2px; border: 1.5px solid var(--accent); background: var(--accent-soft);
+.bench-seat.filled { gap: 6px; padding: 2px 4px 2px 2px; border: 1.5px solid var(--pick-line); background: var(--pick-soft);
   animation: seat-in 0.18s ease-out; min-width: 0; }
 .bench-name { font-size: 0.85rem; font-weight: 600; max-width: 9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bench-x { font: inherit; font-size: 1rem; line-height: 1; color: var(--muted); background: none; border: 0; padding: 4px 6px;
@@ -290,7 +310,7 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
   padding: 8px 10px; border-radius: 999px; cursor: pointer; }
 .bench-clear:hover { color: var(--text); }
 .bench-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.bench-go { flex: none; border-radius: 999px; padding: 9px 20px; animation: seat-in 0.18s ease-out; }
+.bench-go { flex: none; border-radius: 999px; padding: 9px 20px; animation: seat-in 0.18s ease-out; background: var(--pick); color: var(--on-pick); }
 @keyframes seat-in { from { transform: scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 899px) { .bench { left: 0; } }
 @media (max-width: 700px) {
