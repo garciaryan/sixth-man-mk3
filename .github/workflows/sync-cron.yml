@@ -14,4 +14,6 @@ jobs:
         env:
           SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
           APP_URL: ${{ vars.APP_URL }}
-        run: curl --fail --show-error --silent --max-time 60 -X POST -H "Authorization: Bearer $SYNC_TOKEN" "$APP_URL/api/sync"
+        # A block, not a plain value: YAML reads the ": " in "Authorization: Bearer" as a new key otherwise.
+        run: |
+          curl --fail --show-error --silent --max-time 60 -X POST -H "Authorization: Bearer $SYNC_TOKEN" "$APP_URL/api/sync"
