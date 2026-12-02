@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { currentHref, homeHref, isCurrent, navModel } from "../lib/view/nav.ts";
+import { currentHref, homeHref, isCurrent, navModel, yahooLeagueUrl } from "../lib/view/nav.ts";
 import type { Player, Team } from "../lib/yahoo/parse.ts";
 
 const T = (key: string, name: string, logoUrl: string | null = null): Team => ({ teamKey: key, name, managerGuids: [], logoUrl });
@@ -65,4 +65,10 @@ test("Trending and Free agents never both highlight", () => {
   assert.equal(currentHref(hrefs, "/players", sp("owner=fa&sort=gp")), "/players?owner=fa");
   assert.equal(currentHref(hrefs, "/players", sp("owner=watched&sort=pctDelta")), "/players?owner=watched");
   assert.equal(currentHref(hrefs, "/compare", sp("")), null);
+});
+
+test("the Yahoo Fantasy link opens the league, or Yahoo Fantasy basketball without one", () => {
+  assert.equal(yahooLeagueUrl("478.l.106338"), "https://basketball.fantasysports.yahoo.com/nba/106338");
+  assert.equal(yahooLeagueUrl(null), "https://basketball.fantasysports.yahoo.com/");
+  assert.equal(yahooLeagueUrl("not-a-key"), "https://basketball.fantasysports.yahoo.com/");
 });

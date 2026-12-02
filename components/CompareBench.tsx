@@ -16,7 +16,6 @@ export function CompareBench({ picks, window, onRemove, onClear }: {
 
   return (
     <>
-      <div className="bench-spacer" aria-hidden="true" />
       <section className={`bench${picks.length ? " bench-active" : ""}`} aria-label="Compare players">
         <ol className="bench-seats">
           {seats.map((p, i) =>

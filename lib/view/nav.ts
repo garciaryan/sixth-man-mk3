@@ -52,3 +52,10 @@ export function currentHref(hrefs: string[], pathname: string, search: URLSearch
   return matches.find((h) => sortOf(h) !== null && sortOf(h) === search.get("sort"))
     ?? matches.find((h) => sortOf(h) === null) ?? null;
 }
+
+/** The league's home on Yahoo Fantasy (from a key like "478.l.106338"), for the attribution link; Yahoo Fantasy
+ * basketball when there's no league yet. */
+export function yahooLeagueUrl(leagueKey: string | null): string {
+  const id = /^\d+\.l\.(\d+)$/.exec(leagueKey ?? "")?.[1];
+  return id ? `https://basketball.fantasysports.yahoo.com/nba/${id}` : "https://basketball.fantasysports.yahoo.com/";
+}

@@ -6,6 +6,7 @@ import { fmtDate } from "@/lib/format.ts";
 import { loadLeagueContext } from "@/lib/view/league-data.ts";
 import { navModel } from "@/lib/view/nav.ts";
 import { DrawerShell } from "./DrawerShell.tsx";
+import { SiteFooter } from "./SiteFooter.tsx";
 
 /** Wraps signed-in pages in the drawer; signed-out pages (login, denied) render bare. */
 export async function Drawer({ children }: { children: ReactNode }) {
@@ -25,6 +26,7 @@ export async function Drawer({ children }: { children: ReactNode }) {
           </div>
         )}
         {children}
+        <SiteFooter leagueKey={league?.leagueKey ?? null} />
       </DrawerShell>
     </Suspense>
   );

@@ -27,6 +27,10 @@ test("the image is Node 24 running the standalone server", () => {
   assert.match(docker, /\.next\/standalone/);
 });
 
+test("the image includes public/ (the standalone build leaves it out), so the footer's Yahoo logo is served", () => {
+  assert.match(read("Dockerfile"), /COPY --from=build \/app\/public \.\/public/);
+});
+
 test("DEPLOY.md warns that auto-suspend can interrupt the first backfill", () => {
   const deploy = read("DEPLOY.md");
   assert.match(deploy, /auto-suspend/);
