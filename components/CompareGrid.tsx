@@ -1,6 +1,6 @@
 import type { CompareRow } from "@/lib/view/compare.ts";
 import type { Player } from "@/lib/yahoo/parse.ts";
-import { fmt } from "@/lib/format.ts";
+import { fmt, fmtPositions } from "@/lib/format.ts";
 import { seriesColor } from "@/lib/view/trend-chart.ts";
 
 // FP/G by window (the "fpts" rows) is shown by WindowTable above the chart's details.
@@ -21,7 +21,7 @@ export function CompareGrid({ columns, rows, windowLabel }: { columns: Player[];
                 <span className="swatch" style={{ background: seriesColor(i) }} />
                 <a href={`/player/${p.playerKey}`} style={{ color: "var(--text)", fontSize: "0.95rem" }}>{p.name}</a>
                 {p.injuryStatus && <span className="badge">{p.injuryStatus}</span>}
-                <div className="muted" style={{ fontWeight: 400 }}>{p.nbaTeam} · {p.positions.join(", ")}</div>
+                <div className="muted" style={{ fontWeight: 400 }}>{p.nbaTeam} · {fmtPositions(p.positions)}</div>
               </th>
             ))}
           </tr>

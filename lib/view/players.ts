@@ -101,6 +101,12 @@ function inRanges(row: PlayerRow, ranges: Record<string, Range>): boolean {
   return true;
 }
 
+/** G means a PG or SG and F means an SF or PF, whichever combined slots Yahoo happens to list. */
+const COMBINED: Record<string, string[]> = { G: ["G", "PG", "SG"], F: ["F", "SF", "PF"] };
+function playsPosition(positions: string[], pos: string): boolean {
+  return (COMBINED[pos] ?? [pos]).some((p) => positions.includes(p));
+}
+
 export function buildRows(
   input: {
     players: Player[]; games: Map<string, GameRow[]>; modifiers: StatMap; teams: Team[]; myTeamKey: string | null;
@@ -114,7 +120,7 @@ export function buildRows(
     if (q.owner === "mine" && (!input.myTeamKey || p.ownerTeamKey !== input.myTeamKey)) continue;
     if (q.owner === "watched" && !input.watched.has(p.playerKey)) continue;
     if (!["all", "fa", "mine", "watched"].includes(q.owner) && p.ownerTeamKey !== q.owner) continue;
-    if (q.pos && !p.positions.includes(q.pos)) continue;
+    if (q.pos && !playsPosition(p.positions, q.pos)) continue;
     if (q.q && !nameMatches(p.name, q.q)) continue;
     const agg = aggregate(input.games.get(p.playerKey) ?? [], input.range, input.modifiers);
     if (agg.gp < q.minGp) continue;

@@ -8,6 +8,7 @@ import { WatchStar } from "@/components/WatchStar.tsx";
 import { seriesColor } from "@/lib/view/trend-chart.ts";
 import { TrendChart } from "@/components/TrendChart.tsx";
 import { WindowTable } from "@/components/WindowTable.tsx";
+import { fmtPositions } from "@/lib/format.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                   <a href={`/player/${p.playerKey}`}><b>{p.name}</b></a>
                   {p.injuryStatus && <span className="badge">{p.injuryStatus}</span>}
                   <WatchStar playerKey={p.playerKey} name={p.name} initial={watched.has(p.playerKey)} />
-                  <span className="muted" style={{ display: "block", fontSize: "0.8rem" }}>{p.nbaTeam} · {p.positions.join(", ")}</span>
+                  <span className="muted" style={{ display: "block", fontSize: "0.8rem" }}>{p.nbaTeam} · {fmtPositions(p.positions)}</span>
                 </span>
               </div>
             ))}

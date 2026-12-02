@@ -4,7 +4,7 @@ import { WINDOWS, WINDOW_LABELS, windowRange, yesterday } from "@/lib/dates.ts";
 import { aggregate } from "@/lib/scoring.ts";
 import { gameLogRows, playerOwner } from "@/lib/view/players.ts";
 import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts";
-import { fmt, fmtDate } from "@/lib/format.ts";
+import { fmt, fmtDate, fmtPositions } from "@/lib/format.ts";
 import { Headshot } from "@/components/Headshot.tsx";
 import { WatchStar } from "@/components/WatchStar.tsx";
 
@@ -32,7 +32,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
             {player.injuryStatus && <span className="badge">{player.injuryStatus}</span>}
           </h1>
           <p className="muted" style={{ margin: "4px 0 0" }}>
-            {[player.uniformNumber && `#${player.uniformNumber}`, player.nbaTeam, player.positions.join(", ")].filter(Boolean).join(" · ")}
+            {[player.uniformNumber && `#${player.uniformNumber}`, player.nbaTeam, fmtPositions(player.positions)].filter(Boolean).join(" · ")}
           </p>
           {owner && (
             <a className="owner-line" href={`/players?owner=${encodeURIComponent(owner.teamKey)}`}>

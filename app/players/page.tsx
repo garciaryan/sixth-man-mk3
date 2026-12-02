@@ -2,7 +2,7 @@ import { getGames } from "@/lib/store.ts";
 import { WINDOWS, WINDOW_LABELS, windowRange } from "@/lib/dates.ts";
 import { buildRows, defaultMinGpFor, formSortFields, parsePlayersQuery, POSITIONS } from "@/lib/view/players.ts";
 import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts";
-import { fmt, fmtDate, fmtTrend } from "@/lib/format.ts";
+import { fmt, fmtDate, fmtPositions, fmtTrend } from "@/lib/format.ts";
 import { PlayerTable, type TableColumn } from "@/components/PlayerTable.tsx";
 import { PlayerFilters } from "@/components/PlayerFilters.tsx";
 
@@ -84,7 +84,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
         window={q.window}
         rows={rows.map((r) => ({
           rank: r.rank, playerKey: r.playerKey, name: r.name, headshotUrl: r.headshotUrl, watched: r.watched, injury: r.injuryStatus,
-          meta: `${r.nbaTeam} · ${r.positions.join(", ")}`,
+          meta: `${r.nbaTeam} · ${fmtPositions(r.positions)}`,
           cells: Object.fromEntries([
             ["gp", String(r.agg.gp)],
             ["fptsPerGame", fmt(r.agg.fptsPerGame)],

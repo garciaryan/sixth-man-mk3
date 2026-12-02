@@ -141,3 +141,14 @@ test("a player's owner is their team, or nobody for free agents and unknown team
   assert.equal(playerOwner(players[1], teams), null);
   assert.equal(playerOwner({ ...players[0], ownerTeamKey: "t.99" }, teams), null);
 });
+
+test("the G filter finds PG or SG players and the F filter SF or PF, whatever slots Yahoo lists", () => {
+  const ps = [
+    P("pg", "Point Only", ["PG"], null), P("sg", "Shooting Only", ["SG", "G"], null),
+    P("sf", "Small Only", ["SF"], null), P("pf", "Power Only", ["PF", "F"], null), P("c", "Center Only", ["C"], null),
+  ];
+  const rows = (pos: string) => buildRows({ ...input, players: ps }, q({ pos, minGp: 0 })).map((r) => r.playerKey).sort();
+  assert.deepEqual(rows("G"), ["pg", "sg"]);
+  assert.deepEqual(rows("F"), ["pf", "sf"]);
+  assert.deepEqual(rows("PG"), ["pg"]);
+});

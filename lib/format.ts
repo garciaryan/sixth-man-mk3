@@ -18,3 +18,9 @@ export function fmtTrend(delta: number | null): { text: string; dir: "up" | "dow
   if (delta < 0) return { text: `▼${size}`, dir: "down" };
   return { text: "0", dir: "flat" };
 }
+
+/** A player's positions for display: the real positions only. Yahoo's combined G and F slots are left out (the Position
+ * filter still offers them, as PG or SG and SF or PF). */
+export function fmtPositions(positions: string[]): string {
+  return positions.filter((p) => p !== "G" && p !== "F").join(", ");
+}
