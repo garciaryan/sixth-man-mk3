@@ -319,3 +319,6 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 /* The file draws "fantasy" in black and Yahoo offers no light version, so on dark backgrounds it sits on a white tile. */
 .yahoo-fantasy-tile { display: inline-flex; flex: none; padding: 4px 6px; border-radius: 5px; }
 @media (prefers-color-scheme: dark) { .yahoo-fantasy-tile { background: #fff; } }
+/* A sharp headshot: the resized original, positioned so the circle shows the same face area as Yahoo's thumbnail. */
+.headshot-crop { position: relative; overflow: hidden; }
+.headshot-crop img { position: absolute; max-width: none; }
