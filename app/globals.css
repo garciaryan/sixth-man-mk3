@@ -342,3 +342,6 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 /* A sharp headshot: the resized original, positioned so the circle shows the same face area as Yahoo's thumbnail. */
 .headshot-crop { position: relative; overflow: hidden; }
 .headshot-crop img { position: absolute; max-width: none; }
+
+/* Long lists: the next page loads in place, below the rows already shown. */
+.show-more { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font-size: 0.85rem; }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsePlayersQuery, buildRows, formSortFields, playerOwner, type PlayersQuery } from "../lib/view/players.ts";
+import { parsePlayersQuery, buildRows, formSortFields, playerOwner, shownCount, SHOW_STEP, type PlayersQuery } from "../lib/view/players.ts";
 import type { GameRow } from "../lib/scoring.ts";
 import type { Player } from "../lib/yahoo/parse.ts";
 
@@ -151,4 +151,15 @@ test("the G filter finds PG or SG players and the F filter SF or PF, whatever sl
   assert.deepEqual(rows("G"), ["pg", "sg"]);
   assert.deepEqual(rows("F"), ["pf", "sf"]);
   assert.deepEqual(rows("PG"), ["pg"]);
+});
+
+test("lists show 50 players at a time; ?show= asks for more, in steps, never past the list", () => {
+  assert.equal(SHOW_STEP, 50);
+  assert.equal(shownCount(null, 479), 50);
+  assert.equal(shownCount("100", 479), 100);
+  assert.equal(shownCount("120", 479), 150, "rounded up to a whole step");
+  assert.equal(shownCount("1000", 479), 479);
+  assert.equal(shownCount(null, 12), 12);
+  assert.equal(shownCount("abc", 479), 50);
+  assert.equal(shownCount("-5", 479), 50);
 });

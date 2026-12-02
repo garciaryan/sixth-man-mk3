@@ -83,6 +83,7 @@ export function PlayerFilters(props: {
       else next.set(name, value.trim());
     }
     for (const name of drop) next.delete(name);
+    next.delete("show"); // a changed filter starts back at the first page of the list
     if (next.toString() === new URLSearchParams(window.location.search).toString()) return;
     startTransition(() => router.replace(`/players?${next}`, { scroll: false }));
   }

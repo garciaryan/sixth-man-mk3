@@ -35,6 +35,12 @@ test("the app (running as node) can write Next's resized-image cache, so headsho
   assert.match(read("Dockerfile"), /RUN mkdir -p \.next\/cache && chown -R node:node \.next\/cache/);
 });
 
+test("resized headshots live on the volume, so they survive deploys and restarts", () => {
+  const entry = read("docker-entrypoint.sh");
+  assert.match(entry, /mkdir -p "\$\{DATA_DIR:-\/data\}\/next-cache"/);
+  assert.match(entry, /ln -sfn "\$\{DATA_DIR:-\/data\}\/next-cache" \/app\/\.next\/cache/);
+});
+
 test("DEPLOY.md warns that auto-suspend can interrupt the first backfill", () => {
   const deploy = read("DEPLOY.md");
   assert.match(deploy, /auto-suspend/);

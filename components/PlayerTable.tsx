@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Headshot } from "./Headshot.tsx";
 import { WatchStar } from "./WatchStar.tsx";
 import { BENCH_SEATS, CompareBench, type BenchPick } from "./CompareBench.tsx";
@@ -18,6 +19,8 @@ const BENCH_KEY = "sixth.compare-bench";
 export function PlayerTable(props: {
   columns: TableColumn[]; rows: TableRow[]; sortHref: Record<string, string>; sort: string; dir: "asc" | "desc";
   window: string;
+  /** The next page of a long list: where to load it, how many it adds, and how many are still hidden. */
+  more: { href: string; count: number; left: number } | null;
 }) {
   const router = useRouter();
   // Picks keep each player's name and photo, so they survive searching, filtering and (for this tab) switching lists.
@@ -183,6 +186,15 @@ export function PlayerTable(props: {
         })}
         {props.rows.length === 0 && <li className="muted pl-empty">No players match these filters.</li>}
       </ol>
+
+      {props.more && (
+        <p className="show-more">
+          <Link className="button secondary" href={props.more.href} replace scroll={false} prefetch={false}>
+            Show {props.more.count} more
+          </Link>
+          <span className="muted">{props.more.left} not shown</span>
+        </p>
+      )}
 
       <CompareBench picks={bench} window={props.window} onRemove={(key) => setBench((b) => b.filter((p) => p.playerKey !== key))}
         onClear={() => setBench([])} />

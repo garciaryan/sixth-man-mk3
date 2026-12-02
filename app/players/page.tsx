@@ -1,6 +1,6 @@
-import { getGames } from "@/lib/store.ts";
+import { getGamesCached } from "@/lib/view/games-cache.ts";
 import { WINDOWS, WINDOW_LABELS, windowRange } from "@/lib/dates.ts";
-import { buildRows, defaultMinGpFor, formSortFields, parsePlayersQuery, POSITIONS } from "@/lib/view/players.ts";
+import { buildRows, defaultMinGpFor, formSortFields, parsePlayersQuery, POSITIONS, shownCount, SHOW_STEP } from "@/lib/view/players.ts";
 import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts";
 import { fmt, fmtDate, fmtPositions, fmtTrend } from "@/lib/format.ts";
 import { PlayerTable, type TableColumn } from "@/components/PlayerTable.tsx";
@@ -25,7 +25,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
   }
 
   const range = windowRange(q.window, new Date(), league.startDate);
-  const rows = buildRows({ players, games: getGames(db, null, range.from, range.to), modifiers: league.modifiers, teams, myTeamKey, range, watched }, q);
+  const rows = buildRows({ players, games: getGamesCached(db, range.from, range.to), modifiers: league.modifiers, teams, myTeamKey, range, watched }, q);
   const cats = scoringCategories(league);
 
   const columns: TableColumn[] = [
@@ -45,6 +45,11 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
     for (const [k, v] of Object.entries(over)) next.set(k, v);
     return `/players?${next}`;
   };
+  // Long lists render a page at a time: ranks and the count above cover the whole list, the rows only the first `shown`.
+  const shown = shownCount(sp.get("show"), rows.length);
+  const more = shown < rows.length
+    ? { href: href({ show: String(shown + SHOW_STEP) }), count: Math.min(SHOW_STEP, rows.length - shown), left: rows.length - shown }
+    : null;
   const sortHref: Record<string, string> = {};
   for (const key of ["name", ...columns.map((c) => c.key)]) {
     const dir = q.sort === key ? (q.dir === "desc" ? "asc" : "desc") : key === "name" ? "asc" : "desc";
@@ -82,7 +87,8 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
         sort={q.sort}
         dir={q.dir}
         window={q.window}
-        rows={rows.map((r) => ({
+        more={more}
+        rows={rows.slice(0, shown).map((r) => ({
           rank: r.rank, playerKey: r.playerKey, name: r.name, headshotUrl: r.headshotUrl, watched: r.watched, injury: r.injuryStatus,
           meta: `${r.nbaTeam} · ${fmtPositions(r.positions)}`,
           cells: Object.fromEntries([

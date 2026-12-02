@@ -149,3 +149,13 @@ export function buildRows(
 export function gameLogRows(games: GameRow[], modifiers: StatMap): (GameRow & { fpts: number })[] {
   return [...games].sort((a, b) => b.date.localeCompare(a.date)).map((g) => ({ ...g, fpts: fantasyPoints(g.stats, modifiers) }));
 }
+
+/** Long lists render 50 players at a time; "Show more" asks for the next 50 with ?show=. */
+export const SHOW_STEP = 50;
+
+/** How many of `total` rows to render for a ?show= value: at least one step, rounded up to whole steps, capped at total. */
+export function shownCount(raw: string | null, total: number): number {
+  const asked = Number(raw);
+  const steps = Number.isFinite(asked) && asked > SHOW_STEP ? Math.ceil(asked / SHOW_STEP) : 1;
+  return Math.min(total, steps * SHOW_STEP);
+}
