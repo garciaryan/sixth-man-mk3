@@ -33,7 +33,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
     { key: "fptsPerGame", label: "FPTS", title: "Fantasy points per game" },
     { key: "pctOwned", label: "% Rost", title: "% rostered across Yahoo leagues" },
     { key: "pctDelta", label: "Trend", title: "Change in % rostered this week, in percentage points" },
-    { key: "fpts", label: "FP", stat: true },
+    { key: "fpts", label: "Total", title: "Total fantasy points in this window", stat: true },
     ...cats.map((c) => ({ key: `stat:${c.statId}`, label: c.display, title: `${c.name} per game (×${league.modifiers[c.statId]})`, stat: true })),
   ];
   // The header names the list being shown, as the drawer does; a league team's list shows its logo too.
