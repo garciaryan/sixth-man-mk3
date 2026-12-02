@@ -77,7 +77,6 @@ td.best { background: var(--best); font-weight: 600; }
 .filters label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); gap: 2px; }
 input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
   background: var(--surface); color: var(--text); }
-.filters-search input { width: 14em; }
 /* Stat filters: rarely used, so a quiet text toggle; chips show any in use while the panel is closed. */
 .stat-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 36px; }
 .stat-toggle { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 0.85rem; font-weight: 600;
@@ -109,9 +108,50 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 @media (prefers-reduced-motion: reduce) { .stat-toggle svg { transition: none; } }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* While new filters load, the old results fade back so it's clear they're about to change. */
-.filters ~ .player-table, .filters ~ .player-list, .filters ~ .players-count { transition: opacity 0.15s ease 0.1s; }
-.filters[data-pending] ~ .player-table, .filters[data-pending] ~ .player-list, .filters[data-pending] ~ .players-count { opacity: 0.55; }
-@media (prefers-reduced-motion: reduce) { .filters ~ * { transition: none !important; } }
+.players-head ~ .player-table, .players-head ~ .player-list { transition: opacity 0.15s ease 0.1s; }
+.players-head[data-pending] ~ .player-table, .players-head[data-pending] ~ .player-list { opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) { .players-head ~ * { transition: none !important; } }
+
+/* Players header: the list's name, the time window as a scoreboard toggle, then the search and filters. */
+.players-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title window" "tools tools" "panel panel";
+  align-items: end; gap: 14px 24px; margin: 4px 0 14px; }
+.ph-title { grid-area: title; min-width: 0; }
+.ph-heading { display: flex; align-items: center; gap: 12px; margin: 0; font-size: clamp(1.65rem, 3.2vw, 2.2rem); font-weight: 800;
+  letter-spacing: -0.025em; line-height: 1.05; }
+.ph-logo { width: 36px; height: 36px; flex: none; border-radius: 50%; object-fit: cover; background: var(--border); }
+.ph-summary { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.ph-window { grid-area: window; display: inline-flex; margin: 0; padding: 3px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); min-width: 0; }
+.ph-seg { position: relative; display: block; cursor: pointer; }
+.ph-seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.ph-seg span { display: block; padding: 7px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--muted);
+  white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
+.ph-seg:hover span { color: var(--text); }
+.ph-seg input:checked + span { background: var(--accent); color: #fff; }
+.ph-seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ph-tools { grid-area: tools; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ph-search { position: relative; flex: 1 1 280px; max-width: 440px; display: flex; align-items: center; }
+.ph-search svg { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
+.ph-search input { width: 100%; padding: 10px 12px 10px 38px; border-radius: 10px; font-size: 0.95rem; }
+.ph-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ph-pick { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+  padding-left: 12px; font-size: 0.85rem; }
+.ph-pick > span { color: var(--muted); }
+.ph-pick select { border: 0; background: transparent; font-weight: 600; padding: 7px 10px 7px 6px; border-radius: 999px; max-width: 13em; }
+.ph-pick:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ph-pick select:focus { outline: none; }
+.players-head .stat-panel { grid-area: panel; }
+@media (max-width: 700px) {
+  .players-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "window" "tools" "panel"; gap: 12px; }
+  .ph-window { display: flex; }
+  .ph-seg { flex: 1; text-align: center; }
+  .ph-seg span { padding: 7px 4px; }
+  .ph-search { flex-basis: 100%; max-width: none; }
+  .ph-pick { flex: 1 1 0; min-width: 0; }
+  .ph-pick select { flex: 1; min-width: 0; max-width: none; text-overflow: ellipsis; }
+  .players-head .stat-filters { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .ph-seg span { transition: none; } }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 /* Players: a table on wide screens, a ranked list on phones. */
 .table-tools { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 type Option = { value: string; label: string };
@@ -22,6 +22,7 @@ function describe(label: string, min: number | undefined, max: number | undefine
  * any column) stay out of the way: chips show the ones in use, and the panel lists only those plus a picker to add
  * another. Without JavaScript the form still submits on Enter. */
 export function PlayerFilters(props: {
+  heading: ReactNode; summary: string; scoringNote: string;
   window: string; owner: string; pos: string; q: string; minGp: number; defaultMinGp: number; ranges: Record<string, Range>;
   windows: Option[]; owners: Option[]; positions: string[]; rangeFields: RangeField[]; sortFields: [string, string][];
 }) {
@@ -31,6 +32,8 @@ export function PlayerFilters(props: {
   const focusNext = useRef<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
+  const [win, setWin] = useState(props.window);
+  useEffect(() => setWin(props.window), [props.window]); // Back, or a link to another window
   const [added, setAdded] = useState<string[]>([]); // rows opened here that may not have a value yet
 
   // The bounds the URL holds, by column. GP's minimum only counts when it differs from the list's default.
@@ -102,27 +105,46 @@ export function PlayerFilters(props: {
   }
 
   return (
-    <form ref={form} className="filters" method="get" onSubmit={submit} aria-busy={pending} data-pending={pending || undefined}>
-      <label>Window
-        <select name="window" defaultValue={props.window} onChange={() => apply()}>
-          {props.windows.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-      </label>
-      <label>Owner
-        <select name="owner" defaultValue={props.owner} onChange={() => apply()}>
-          {props.owners.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-      </label>
-      <label>Position
-        <select name="pos" defaultValue={props.pos} onChange={() => apply()}>
-          <option value="">Any</option>
-          {props.positions.map((p) => <option key={p} value={p}>{p}</option>)}
-        </select>
-      </label>
-      <label className="filters-search">Search
-        <input name="q" type="search" defaultValue={props.q} placeholder="Player name" autoComplete="off" spellCheck={false}
-          onChange={applySoon} />
-      </label>
+    <form ref={form} className="players-head" method="get" onSubmit={submit} aria-busy={pending} data-pending={pending || undefined}>
+      <div className="ph-title">
+        {props.heading}
+        <p className="ph-summary" title={props.scoringNote}>{props.summary}</p>
+      </div>
+
+      <fieldset className="ph-window">
+        <legend className="visually-hidden">Stats from</legend>
+        {props.windows.map((o) => (
+          <label key={o.value} className="ph-seg">
+            <input type="radio" name="window" value={o.value} checked={win === o.value}
+              onChange={() => { setWin(o.value); apply(); }} />
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="ph-tools">
+        <label className="ph-search">
+          <span className="visually-hidden">Search players</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <input name="q" type="search" defaultValue={props.q} placeholder="Search players" autoComplete="off" spellCheck={false}
+            onChange={applySoon} />
+        </label>
+        <label className="ph-pick">
+          <span>Owner</span>
+          <select name="owner" defaultValue={props.owner} onChange={() => apply()}>
+            {props.owners.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </label>
+        <label className="ph-pick">
+          <span>Position</span>
+          <select name="pos" defaultValue={props.pos} onChange={() => apply()}>
+            <option value="">Any</option>
+            {props.positions.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </label>
 
       <div className="stat-filters">
         <button type="button" className="stat-toggle" aria-expanded={open} aria-controls="stat-filter-panel" onClick={() => setOpen((o) => !o)}>
@@ -142,6 +164,8 @@ export function PlayerFilters(props: {
             </span>
           );
         })}
+      </div>
+
       </div>
 
       <fieldset id="stat-filter-panel" className="stat-panel" hidden={!open}>
