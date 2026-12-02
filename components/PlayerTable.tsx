@@ -47,7 +47,7 @@ export function PlayerTable(props: {
   const toggleOpen = (key: string) => setOpen((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
   const arrow = (key: string) => (props.sort === key ? (props.dir === "desc" ? " ▼" : " ▲") : "");
 
-  // On phones the sorted stat is the row's headline number; sorting by name falls back to FP/G.
+  // On phones the sorted stat is the row's headline number; sorting by name falls back to FPTS.
   const headKey = props.columns.some((c) => c.key === props.sort) ? props.sort : "fptsPerGame";
   const headCol = props.columns.find((c) => c.key === headKey);
   // Phones leave GP out, unless it is the sort and so the headline number.

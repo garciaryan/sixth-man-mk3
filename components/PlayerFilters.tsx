@@ -12,7 +12,7 @@ const TYPING_DELAY_MS = 200;
 const minName = (key: string) => (key === "gp" ? "minGp" : `min.${key}`);
 const maxName = (key: string) => `max.${key}`;
 
-/** How an active stat filter reads on its chip: "FP/G ≥ 40", "GP ≤ 10", "% Rost 20–60". */
+/** How an active stat filter reads on its chip: "FPTS ≥ 40", "GP ≤ 10", "% Rost 20–60". */
 function describe(label: string, min: number | undefined, max: number | undefined): string {
   if (min !== undefined && max !== undefined) return `${label} ${min}–${max}`;
   return min !== undefined ? `${label} ≥ ${min}` : `${label} ≤ ${max}`;

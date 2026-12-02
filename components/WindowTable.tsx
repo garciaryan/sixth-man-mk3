@@ -4,7 +4,7 @@ import { seriesColor } from "@/lib/view/trend-chart.ts";
 
 const ORDER = ["Season", "Last 30", "Last 14", "Last 7"];
 
-/** FP/G for each window: one row per player, best per window highlighted. `rows` are the compare view's "fpts" rows. */
+/** FPTS (fantasy points per game) for each window: one row per player, best per window highlighted. `rows` are the compare view's "fpts" rows. */
 export function WindowTable({ names, rows }: { names: string[]; rows: CompareRow[] }) {
   const cols = ORDER.map((label) => rows.find((r) => r.group === "fpts" && r.label === label)).filter((r): r is CompareRow => !!r);
   return (
@@ -12,7 +12,7 @@ export function WindowTable({ names, rows }: { names: string[]; rows: CompareRow
       <table>
         <thead>
           <tr>
-            <th>FP/G</th>
+            <th title="Fantasy points per game">FPTS</th>
             {cols.map((c) => <th key={c.label} className="num">{c.label}</th>)}
           </tr>
         </thead>

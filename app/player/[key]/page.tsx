@@ -49,7 +49,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
             <div key={w} className="card">
               <div className="muted" style={{ fontSize: "0.8rem" }}>{WINDOW_LABELS[w]}</div>
               <div className="num" style={{ fontSize: "1.5rem", fontWeight: 700, textAlign: "left" }}>{fmt(a.fptsPerGame)}</div>
-              <div className="muted" style={{ fontSize: "0.8rem" }}>FP/G · {a.gp} GP</div>
+              <div className="muted" style={{ fontSize: "0.8rem" }}>FPTS · {a.gp} GP</div>
             </div>
           );
         })}

@@ -30,7 +30,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
 
   const columns: TableColumn[] = [
     { key: "gp", label: "GP" },
-    { key: "fptsPerGame", label: "FP/G" },
+    { key: "fptsPerGame", label: "FPTS", title: "Fantasy points per game" },
     { key: "pctOwned", label: "% Rost", title: "% rostered across Yahoo leagues" },
     { key: "pctDelta", label: "Trend", title: "Change in % rostered this week, in percentage points" },
     { key: "fpts", label: "FP", stat: true },

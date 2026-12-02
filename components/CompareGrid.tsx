@@ -3,7 +3,7 @@ import type { Player } from "@/lib/yahoo/parse.ts";
 import { fmt, fmtPositions } from "@/lib/format.ts";
 import { seriesColor } from "@/lib/view/trend-chart.ts";
 
-// FP/G by window (the "fpts" rows) is shown by WindowTable above the chart's details.
+// FPTS by window (the "fpts" rows) is shown by WindowTable above the chart's details.
 const GROUPS: { id: CompareRow["group"]; title: string; digits: number }[] = [
   { id: "stats", title: "Per game", digits: 1 },
   { id: "points", title: "Fantasy points per game, by stat", digits: 2 },
