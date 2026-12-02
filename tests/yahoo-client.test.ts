@@ -134,3 +134,36 @@ test("a refused request includes Yahoo's reason", async () => {
   const t = setup([new Response(body, { status: 403 })]);
   await assert.rejects(t.client.get("/a"), /403.*scope_rejected/s);
 });
+
+/** A fetch that hangs like a dead connection (after the machine was suspended) until its signal gives up on it. */
+function hangingThen(answers: ("hang" | unknown)[]) {
+  let i = 0;
+  return (async (_url: string, init?: RequestInit) => {
+    const next = answers[i++];
+    if (next !== "hang") return json(next);
+    return new Promise<Response>((_, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(init.signal!.reason));
+    });
+  }) as unknown as typeof fetch;
+}
+
+function timeoutClient(fetchFn: typeof fetch) {
+  const db = new DatabaseSync(":memory:");
+  migrate(db, migrations);
+  saveService(db, "G", { accessToken: "AT", refreshToken: "RT", expiresAt: Date.now() + HOUR });
+  const sleeps: number[] = [];
+  const client = createClient({ db, cfg, fetchFn, timeoutMs: 20, sleep: async (ms) => { sleeps.push(ms); }, throttle: { nextAt: 0 } });
+  return { client, sleeps };
+}
+
+test("a request that never answers is cut off and retried", async () => {
+  const t = timeoutClient(hangingThen(["hang", { ok: true }]));
+  assert.deepEqual(await t.client.get("/a"), { ok: true });
+  assert.deepEqual(t.sleeps.filter((ms) => ms >= 2000), [2000]);
+});
+
+test("a request that keeps hanging fails, and the next request still runs", async () => {
+  const t = timeoutClient(hangingThen(["hang", "hang", "hang", { next: true }]));
+  await assert.rejects(t.client.get("/a"), /Yahoo didn't answer in time for \/a/);
+  assert.deepEqual(await t.client.get("/b"), { next: true }, "the queue isn't left stuck");
+});

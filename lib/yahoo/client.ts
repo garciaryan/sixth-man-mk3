@@ -8,6 +8,9 @@ export const API_BASE = "https://fantasysports.yahooapis.com/fantasy/v2";
 const MIN_GAP_MS = 1000;
 const BACKOFF_MS = [2000, 4000];
 const REFRESH_EARLY_MS = 5 * 60_000;
+/** How long one Yahoo request may take. Without a limit, a connection left dead by Fly suspending the machine hangs
+ * forever, and every request queued behind it (the sync, sign-in) hangs with it. */
+const TIMEOUT_MS = 20_000;
 
 export class NeedsReconnectError extends Error {
   constructor() {
@@ -41,11 +44,13 @@ export function createClient(deps: {
   throttle?: Throttle;
   /** A signed-in user's own token, used once at sign-in instead of the service connection. */
   accessToken?: string;
+  timeoutMs?: number;
 }): YahooClient {
   const fetchFn = deps.fetchFn ?? fetch;
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const now = deps.now ?? Date.now;
   const throttle = deps.throttle ?? shared.throttle;
+  const timeoutMs = deps.timeoutMs ?? TIMEOUT_MS;
 
   async function token(): Promise<string> {
     if (deps.accessToken) return deps.accessToken;
@@ -81,8 +86,21 @@ export function createClient(deps: {
     for (let attempt = 0; ; attempt++) {
       const access = await token();
       await slot();
-      const res = await fetchFn(url, { headers: { authorization: `Bearer ${access}` } });
-      if (res.ok) return res.json();
+      // A timeout or a dropped connection is retried like Yahoo being busy; the limit covers reading the body too.
+      let res: Response;
+      let body: unknown;
+      try {
+        res = await fetchFn(url, { headers: { authorization: `Bearer ${access}` }, signal: AbortSignal.timeout(timeoutMs) });
+        if (res.ok) body = await res.json();
+      } catch (e) {
+        if (attempt >= BACKOFF_MS.length) {
+          const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+          throw new Error(timedOut ? `Yahoo didn't answer in time for ${path}` : `Yahoo request failed for ${path}: ${e instanceof Error ? e.message : e}`);
+        }
+        await sleep(BACKOFF_MS[attempt]);
+        continue;
+      }
+      if (res.ok) return body;
       // Yahoo can revoke an access token before it expires: refresh once and try again.
       const s = deps.accessToken ? null : getService(deps.db);
       if (res.status === 401 && !refreshed && s) {
