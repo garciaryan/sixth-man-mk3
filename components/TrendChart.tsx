@@ -56,8 +56,8 @@ export function TrendChart({ names, trend, range }: { names: string[]; trend: Tr
       </div>
       <div className="trend-readout muted" aria-live="polite">
         {active
-          ? <><b style={{ color: "var(--text)" }}>{names[active.series]}</b> · {fmtDate(active.dot.date)} · {fmt(active.dot.fpts)} FP · 5-game avg {fmt(active.dot.rolling)}</>
-          : "5-game rolling FP · hover or tap a game"}
+          ? <><b style={{ color: "var(--text)" }}>{names[active.series]}</b> · {fmtDate(active.dot.date)} · {fmt(active.dot.fpts)} FPTS · 5-game avg {fmt(active.dot.rolling)}</>
+          : "5-game rolling FPTS · hover or tap a game"}
       </div>
       <div ref={wrap}>
       <svg viewBox={`0 0 ${layout.width} ${layout.height}`} width="100%" role="img" onPointerMove={pick} onClick={pick}

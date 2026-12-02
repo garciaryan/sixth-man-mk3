@@ -64,7 +64,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
             <thead>
               <tr>
                 <th>Date</th>
-                <th className="num">FP</th>
+                <th className="num" title="Fantasy points in this game">FPTS</th>
                 {cats.map((c) => <th key={c.statId} className="num" title={c.name}>{c.display}</th>)}
               </tr>
             </thead>
