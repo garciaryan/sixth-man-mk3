@@ -31,6 +31,10 @@ test("the image includes public/ (the standalone build leaves it out), so the fo
   assert.match(read("Dockerfile"), /COPY --from=build \/app\/public \.\/public/);
 });
 
+test("the app (running as node) can write Next's resized-image cache, so headshots are resized once, not every view", () => {
+  assert.match(read("Dockerfile"), /RUN mkdir -p \.next\/cache && chown -R node:node \.next\/cache/);
+});
+
 test("DEPLOY.md warns that auto-suspend can interrupt the first backfill", () => {
   const deploy = read("DEPLOY.md");
   assert.match(deploy, /auto-suspend/);
