@@ -1,8 +1,9 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Headshot } from "./Headshot.tsx";
 import { WatchStar } from "./WatchStar.tsx";
+import { BENCH_SEATS, CompareBench, type BenchPick } from "./CompareBench.tsx";
 
 export type TableColumn = { key: string; label: string; title?: string; stat?: boolean };
 export type TableRow = {
@@ -10,7 +11,7 @@ export type TableRow = {
   cells: Record<string, ReactNode>;
 };
 
-const MAX_COMPARE = 4;
+const BENCH_KEY = "sixth.compare-bench";
 
 /** The ranked players: a full table on wide screens, a ranked list on phones. Both share the up-to-4 compare picks.
  * Sorting links come from the server as `sortHref`. */
@@ -19,10 +20,30 @@ export function PlayerTable(props: {
   window: string;
 }) {
   const router = useRouter();
-  const [picked, setPicked] = useState<string[]>([]);
+  // Picks keep each player's name and photo, so they survive searching, filtering and (for this tab) switching lists.
+  const [bench, setBench] = useState<BenchPick[]>([]);
+  const loaded = useRef(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(BENCH_KEY) ?? "[]");
+      if (Array.isArray(saved)) setBench(saved.slice(0, BENCH_SEATS));
+    } catch {}
+    loaded.current = true;
+  }, []);
+  useEffect(() => {
+    if (!loaded.current) return;
+    try {
+      sessionStorage.setItem(BENCH_KEY, JSON.stringify(bench));
+    } catch {}
+  }, [bench]);
+  const picked = bench.map((p) => p.playerKey);
   const [open, setOpen] = useState<string[]>([]);
-  const toggle = (key: string) =>
-    setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : p.length < MAX_COMPARE ? [...p, key] : p));
+  const toggle = (r: TableRow) =>
+    setBench((b) =>
+      b.some((p) => p.playerKey === r.playerKey)
+        ? b.filter((p) => p.playerKey !== r.playerKey)
+        : b.length < BENCH_SEATS ? [...b, { playerKey: r.playerKey, name: r.name, headshotUrl: r.headshotUrl }] : b,
+    );
   const toggleOpen = (key: string) => setOpen((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
   const arrow = (key: string) => (props.sort === key ? (props.dir === "desc" ? " ▼" : " ▲") : "");
 
@@ -39,8 +60,8 @@ export function PlayerTable(props: {
   const pickBox = (r: TableRow) => (
     <input
       type="checkbox" aria-label={`Compare ${r.name}`} checked={picked.includes(r.playerKey)}
-      disabled={!picked.includes(r.playerKey) && picked.length >= MAX_COMPARE}
-      onChange={() => toggle(r.playerKey)}
+      disabled={!picked.includes(r.playerKey) && picked.length >= BENCH_SEATS}
+      onChange={() => toggle(r)}
     />
   );
 
@@ -55,15 +76,6 @@ export function PlayerTable(props: {
   return (
     <>
       <div className="table-tools">
-        <a
-          className="button"
-          aria-disabled={picked.length < 2}
-          href={picked.length >= 2 ? `/compare?p=${picked.join(",")}&window=${props.window}` : undefined}
-          style={picked.length < 2 ? { opacity: 0.5, pointerEvents: "none" } : undefined}
-        >
-          Compare {picked.length > 0 ? `(${picked.length})` : ""}
-        </a>
-        <span className="muted" style={{ fontSize: "0.85rem" }}>Pick 2–4 players.</span>
         <div className="list-sort">
           <label>Sort
             <select value={props.sort} onChange={(e) => sortBy(e.target.value)}>
@@ -171,6 +183,9 @@ export function PlayerTable(props: {
         })}
         {props.rows.length === 0 && <li className="muted pl-empty">No players match these filters.</li>}
       </ol>
+
+      <CompareBench picks={bench} window={props.window} onRemove={(key) => setBench((b) => b.filter((p) => p.playerKey !== key))}
+        onClear={() => setBench([])} />
     </>
   );
 }

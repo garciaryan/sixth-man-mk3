@@ -154,10 +154,11 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 @media (prefers-reduced-motion: reduce) { .ph-seg span { transition: none; } }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 /* Players: a table on wide screens, a ranked list on phones. */
-.table-tools { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+.table-tools { display: none; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
 .list-sort, .player-list { display: none; }
 @media (max-width: 700px) {
   .player-table { display: none; }
+  .table-tools { display: flex; }
   .list-sort { display: flex; align-items: center; gap: 10px; width: 100%; font-size: 0.85rem; color: var(--muted); }
   .list-sort label { display: flex; align-items: center; gap: 6px; }
   .list-sort select { padding: 4px 6px; }
@@ -265,3 +266,40 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 .pct-trend.down { color: var(--down); }
 .owner-line { display: inline-block; margin-top: 6px; font-weight: 600; color: var(--text); text-decoration: none; }
 .owner-line:hover { text-decoration: underline; }
+
+/* The compare bench: four seats docked at the bottom of the players list. Ticked players take a seat. */
+.bench-spacer { height: 76px; }
+.bench { position: fixed; z-index: 15; bottom: 0; left: var(--drawer-w, 0px); right: 0; display: flex; align-items: center; gap: 14px;
+  padding: 10px max(16px, calc((100% - 1200px) / 2 + 16px)) calc(10px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border); }
+.bench-seats { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.bench-seat { position: relative; flex: none; display: flex; align-items: center; height: 40px; min-width: 40px;
+  border: 1.5px dashed color-mix(in srgb, var(--muted) 60%, transparent); border-radius: 999px; }
+.bench-seat.filled { gap: 6px; padding: 2px 4px 2px 2px; border: 1.5px solid var(--accent); background: var(--accent-soft);
+  animation: seat-in 0.18s ease-out; min-width: 0; }
+.bench-name { font-size: 0.85rem; font-weight: 600; max-width: 9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bench-x { font: inherit; font-size: 1rem; line-height: 1; color: var(--muted); background: none; border: 0; padding: 4px 6px;
+  border-radius: 999px; cursor: pointer; }
+.bench-x:hover { color: var(--text); }
+.bench-x:focus-visible, .bench-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bench-hint { margin: 0; color: var(--muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.bench-actions { margin-left: auto; flex: none; display: flex; align-items: center; gap: 6px; }
+.bench-clear { font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--muted); background: none; border: 0;
+  padding: 8px 10px; border-radius: 999px; cursor: pointer; }
+.bench-clear:hover { color: var(--text); }
+.bench-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bench-go { flex: none; border-radius: 999px; padding: 9px 20px; animation: seat-in 0.18s ease-out; }
+@keyframes seat-in { from { transform: scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 899px) { .bench { left: 0; } }
+@media (max-width: 700px) {
+  .bench { gap: 10px; }
+  .bench-seat.filled { padding: 2px; }
+  .bench-name { display: none; }
+  .bench-x { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; padding: 0; font-size: 0.8rem;
+    background: var(--text); color: var(--bg); display: grid; place-items: center; }
+  .bench-x:hover { color: var(--bg); }
+  .bench-hint { font-size: 0.8rem; white-space: normal; line-height: 1.25; }
+  .bench-go { padding: 9px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .bench-seat.filled, .bench-go { animation: none; } }
