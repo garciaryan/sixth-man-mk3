@@ -163,12 +163,14 @@ export function parsePlayerPoints(json: Obj): Record<string, number> {
 export function parseTransactions(json: Obj): Move[] {
   return items(sub(json.fantasy_content?.league).transactions).map(({ transaction }) => {
     const head = merge(transaction?.[0]);
-    const changes = items(sub(transaction).players).map(({ player }) => {
+    // Only a team with a key, or waivers / free agents, says where a player went. Anything else is skipped rather than
+    // read as a drop, so an unfamiliar shape can never empty someone's roster.
+    const changes = items(sub(transaction).players).flatMap(({ player }): OwnerChange[] => {
       const data = merge(sub(player).transaction_data);
-      return {
-        playerKey: String(merge(player?.[0]).player_key),
-        ownerTeamKey: data.destination_type === "team" && data.destination_team_key ? String(data.destination_team_key) : null,
-      };
+      const playerKey = String(merge(player?.[0]).player_key);
+      if (data.destination_type === "team" && data.destination_team_key) return [{ playerKey, ownerTeamKey: String(data.destination_team_key) }];
+      if (data.destination_type === "waivers" || data.destination_type === "freeagents") return [{ playerKey, ownerTeamKey: null }];
+      return [];
     });
     return { id: Number(head.transaction_id), type: String(head.type ?? ""), status: String(head.status ?? ""), at: Number(head.timestamp) * 1000, changes };
   });

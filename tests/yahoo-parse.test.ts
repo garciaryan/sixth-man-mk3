@@ -110,3 +110,14 @@ test("transactions become moves, newest first, with each player's new owner", ()
 test("an empty transactions list has no moves", () => {
   assert.deepEqual(parseTransactions({ fantasy_content: { league: [{}, { transactions: { count: 0 } }] } }), []);
 });
+
+test("a player move in a shape we don't recognise is skipped, never read as a drop", () => {
+  const json = fixture("league-transactions");
+  const players = json.fantasy_content.league[1].transactions["1"].transaction[1].players; // the successful trade
+  players["0"].player[1].transaction_data = { type: "trade", destination_type: "team" }; // no destination_team_key
+  players["1"] = { player: [[{ player_key: "466.p.7002" }], { transaction_data: { type: "trade", destination_type: "keeper" } }] };
+  players.count = 2;
+  assert.deepEqual(parseTransactions(json)[1].changes, []);
+  const free = parseTransactions(fixture("league-transactions"))[2].changes[1];
+  assert.deepEqual(free, { playerKey: "466.p.6583", ownerTeamKey: null }, "waivers still means no owner");
+});
