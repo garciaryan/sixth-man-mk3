@@ -1,10 +1,11 @@
 import { getGamesCached } from "@/lib/view/games-cache.ts";
 import { WINDOWS, WINDOW_LABELS, windowRange } from "@/lib/dates.ts";
-import { buildRows, defaultMinGpFor, formSortFields, parsePlayersQuery, POSITIONS, shownCount, SHOW_STEP } from "@/lib/view/players.ts";
+import { buildRows, defaultMinGpFor, listName as nameOfList, formSortFields, parsePlayersQuery, POSITIONS, shownCount, SHOW_STEP } from "@/lib/view/players.ts";
 import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts";
 import { fmt, fmtDate, fmtPositions, fmtTrend } from "@/lib/format.ts";
 import { PlayerTable, type TableColumn } from "@/components/PlayerTable.tsx";
 import { PlayerFilters } from "@/components/PlayerFilters.tsx";
+import { RememberList } from "@/components/BackToList.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +39,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
   ];
   // The header names the list being shown, as the drawer does; a league team's list shows its logo too.
   const team = teams.find((t) => t.teamKey === q.owner) ?? null;
-  const listName =
-    q.owner === "fa" ? (q.sort === "pctDelta" && q.dir === "desc" ? "Trending" : "Free agents") : q.owner === "mine" ? "My team" : q.owner === "watched" ? "Watched" : team?.name ?? "All players";
+  const listName = nameOfList(q.owner, team);
   const href = (over: Record<string, string>) => {
     const next = new URLSearchParams(sp);
     for (const [k, v] of Object.entries(over)) next.set(k, v);
@@ -58,6 +58,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
 
   return (
     <main className="page">
+      <RememberList name={listName} />
       <PlayerFilters
         heading={
           <h1 className="ph-heading">
@@ -74,6 +75,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: SP }
         owners={[
           { value: "all", label: "All players" },
           { value: "fa", label: "Free agents" },
+          { value: "trending", label: "Trending" },
           ...(myTeamKey ? [{ value: "mine", label: "My team" }] : []),
           { value: "watched", label: "Watched" },
           ...teams.map((t) => ({ value: t.teamKey, label: t.name })),

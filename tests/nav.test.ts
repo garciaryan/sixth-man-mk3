@@ -17,7 +17,7 @@ test("my team comes first, with counts, under my team's header", () => {
     ["My team", "/players?owner=mine", 2],
     ["Watched", "/players?owner=watched", 2],
     ["Free agents", "/players?owner=fa", 3],
-    ["Trending", "/players?owner=fa&sort=pctDelta", null],
+    ["Trending", "/players?owner=trending", null],
     ["All players", "/players", null],
   ]);
 });
@@ -57,12 +57,13 @@ test("home goes to my team when I have one", () => {
   assert.equal(homeHref(null), "/players");
 });
 
-test("Trending and Free agents never both highlight", () => {
+test("Trending stays the current list whatever it's sorted by", () => {
   const hrefs = navModel({ ...base, myTeamKey: "t.3" }).main.map((i) => i.href);
   const sp = (s: string) => new URLSearchParams(s);
-  assert.equal(currentHref(hrefs, "/players", sp("owner=fa&sort=pctDelta&window=l7")), "/players?owner=fa&sort=pctDelta");
+  assert.equal(currentHref(hrefs, "/players", sp("owner=trending&window=l7")), "/players?owner=trending");
+  assert.equal(currentHref(hrefs, "/players", sp("owner=trending&sort=fptsPerGame&dir=desc")), "/players?owner=trending");
   assert.equal(currentHref(hrefs, "/players", sp("owner=fa")), "/players?owner=fa");
-  assert.equal(currentHref(hrefs, "/players", sp("owner=fa&sort=gp")), "/players?owner=fa");
+  assert.equal(currentHref(hrefs, "/players", sp("owner=fa&sort=pctDelta")), "/players?owner=fa");
   assert.equal(currentHref(hrefs, "/players", sp("owner=watched&sort=pctDelta")), "/players?owner=watched");
   assert.equal(currentHref(hrefs, "/compare", sp("")), null);
 });

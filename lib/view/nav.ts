@@ -21,7 +21,7 @@ export function navModel(input: {
     ...(mine ? [{ label: "My team", href: homeHref(mine.teamKey), icon: "team" as const, count: count(mine.teamKey) }] : []),
     { label: "Watched", href: ownerHref("watched"), icon: "star", count: input.watchedCount },
     { label: "Free agents", href: ownerHref("fa"), icon: "plus", count: count(null) },
-    { label: "Trending", href: `${ownerHref("fa")}&sort=pctDelta`, icon: "trend", count: null },
+    { label: "Trending", href: ownerHref("trending"), icon: "trend", count: null },
     { label: "All players", href: "/players", icon: "list", count: null },
   ];
   const league = input.teams

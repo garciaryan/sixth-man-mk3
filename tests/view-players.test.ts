@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsePlayersQuery, buildRows, formSortFields, playerOwner, shownCount, SHOW_STEP, type PlayersQuery } from "../lib/view/players.ts";
+import { parsePlayersQuery, buildRows, listName, formSortFields, playerOwner, shownCount, SHOW_STEP, type PlayersQuery } from "../lib/view/players.ts";
 import type { GameRow } from "../lib/scoring.ts";
 import type { Player } from "../lib/yahoo/parse.ts";
 
@@ -162,4 +162,23 @@ test("lists show 50 players at a time; ?show= asks for more, in steps, never pas
   assert.equal(shownCount(null, 12), 12);
   assert.equal(shownCount("abc", 479), 50);
   assert.equal(shownCount("-5", 479), 50);
+});
+
+test("Trending is the free agents, sorted by trend unless another sort is chosen", () => {
+  const t = parsePlayersQuery(new URLSearchParams("owner=trending"));
+  assert.equal(t.owner, "trending");
+  assert.equal(t.sort, "pctDelta");
+  assert.equal(t.dir, "desc");
+  assert.equal(t.minGp, 1);
+  assert.equal(parsePlayersQuery(new URLSearchParams("owner=trending&sort=fptsPerGame")).sort, "fptsPerGame");
+  assert.deepEqual(buildRows(input, q({ owner: "trending", minGp: 0 })).map((r) => r.playerKey).sort(), ["b", "d"]);
+});
+
+test("each list keeps its name whatever it's sorted by", () => {
+  assert.equal(listName("trending", null), "Trending");
+  assert.equal(listName("fa", null), "Free agents");
+  assert.equal(listName("mine", null), "My team");
+  assert.equal(listName("watched", null), "Watched");
+  assert.equal(listName("t.2", teams[1]), "Paint Patrol");
+  assert.equal(listName("all", null), "All players");
 });

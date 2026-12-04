@@ -6,6 +6,7 @@ import { loadLeagueContext } from "@/lib/view/league-data.ts";
 import { CompareGrid } from "@/components/CompareGrid.tsx";
 import { Headshot } from "@/components/Headshot.tsx";
 import { WatchStar } from "@/components/WatchStar.tsx";
+import { BackToList } from "@/components/BackToList.tsx";
 import { seriesColor } from "@/lib/view/trend-chart.ts";
 import { TrendChart } from "@/components/TrendChart.tsx";
 import { WindowTable } from "@/components/WindowTable.tsx";
@@ -19,7 +20,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const window = isWindowId(sp.window) ? sp.window : "season";
   const parsed = parseCompareKeys(sp.p);
-  const back = <Link href="/players">Back to players</Link>;
+  const back = <BackToList />;
   if ("error" in parsed) {
     return <main className="page"><h1>Compare</h1><p>{MESSAGES[parsed.error]} {back}</p></main>;
   }

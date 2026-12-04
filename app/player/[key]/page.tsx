@@ -8,6 +8,7 @@ import { loadLeagueContext, scoringCategories } from "@/lib/view/league-data.ts"
 import { fmt, fmtDate, fmtPositions } from "@/lib/format.ts";
 import { Headshot } from "@/components/Headshot.tsx";
 import { WatchStar } from "@/components/WatchStar.tsx";
+import { BackToList } from "@/components/BackToList.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +82,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
           </table>
         </div>
       )}
-      <p><Link href="/players">Back to players</Link></p>
+      <p><BackToList /></p>
     </main>
   );
 }

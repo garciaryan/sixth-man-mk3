@@ -8,7 +8,7 @@ export const POSITIONS = ["PG", "SG", "G", "SF", "PF", "F", "C"];
 
 export type PlayersQuery = {
   window: WindowId;
-  owner: "all" | "fa" | "mine" | "watched" | string; // or a team key
+  owner: "all" | "fa" | "trending" | "mine" | "watched" | string; // or a team key
   pos: string | null;
   minGp: number;
   /** Advanced filters: inclusive bounds on any column but the name, from `min.<column>` / `max.<column>`. */
@@ -59,9 +59,24 @@ export function parsePlayersQuery(sp: URLSearchParams): PlayersQuery {
     ranges: parseRanges(sp),
     q: (sp.get("q") ?? "").trim(),
     // Free agents lead with what other leagues roster; everything else with production.
-    sort: SORTS.test(sort) ? sort : sp.get("owner") === "fa" ? "pctOwned" : "fptsPerGame",
+    sort: SORTS.test(sort) ? sort : defaultSortFor(sp.get("owner")),
     dir: sp.get("dir") === "asc" ? "asc" : "desc",
   };
+}
+
+/** Each list's own order until a sort is chosen: Trending by the week's change in % rostered, Free agents by %
+ * rostered, everything else by production. */
+function defaultSortFor(owner: string | null): string {
+  return owner === "trending" ? "pctDelta" : owner === "fa" ? "pctOwned" : "fptsPerGame";
+}
+
+/** The list's name, for the header and the back link. It depends on the list alone, never the sort. */
+export function listName(owner: string, team: { name: string } | null): string {
+  if (owner === "trending") return "Trending";
+  if (owner === "fa") return "Free agents";
+  if (owner === "mine") return "My team";
+  if (owner === "watched") return "Watched";
+  return team?.name ?? "All players";
 }
 
 /** Hidden sort fields for the filter form: only a sort the URL already chose, so changing Owner doesn't carry one
@@ -116,10 +131,10 @@ export function buildRows(
 ): PlayerRow[] {
   const rows: PlayerRow[] = [];
   for (const p of input.players) {
-    if (q.owner === "fa" && p.ownerTeamKey) continue;
+    if ((q.owner === "fa" || q.owner === "trending") && p.ownerTeamKey) continue;
     if (q.owner === "mine" && (!input.myTeamKey || p.ownerTeamKey !== input.myTeamKey)) continue;
     if (q.owner === "watched" && !input.watched.has(p.playerKey)) continue;
-    if (!["all", "fa", "mine", "watched"].includes(q.owner) && p.ownerTeamKey !== q.owner) continue;
+    if (!["all", "fa", "trending", "mine", "watched"].includes(q.owner) && p.ownerTeamKey !== q.owner) continue;
     if (q.pos && !playsPosition(p.positions, q.pos)) continue;
     if (q.q && !nameMatches(p.name, q.q)) continue;
     const agg = aggregate(input.games.get(p.playerKey) ?? [], input.range, input.modifiers);
