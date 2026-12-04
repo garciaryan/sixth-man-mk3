@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getGames } from "@/lib/store.ts";
 import { WINDOWS, WINDOW_LABELS, isWindowId, yesterday } from "@/lib/dates.ts";
 import { buildCompare, parseCompareKeys } from "@/lib/view/compare.ts";
@@ -18,7 +19,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const window = isWindowId(sp.window) ? sp.window : "season";
   const parsed = parseCompareKeys(sp.p);
-  const back = <a href="/players">Back to players</a>;
+  const back = <Link href="/players">Back to players</Link>;
   if ("error" in parsed) {
     return <main className="page"><h1>Compare</h1><p>{MESSAGES[parsed.error]} {back}</p></main>;
   }
@@ -46,7 +47,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                 <Headshot url={p.headshotUrl} size={48} />
                 <span>
                   <span className="swatch" style={{ background: seriesColor(i) }} />
-                  <a href={`/player/${p.playerKey}`}><b>{p.name}</b></a>
+                  <Link href={`/player/${p.playerKey}`}><b>{p.name}</b></Link>
                   {p.injuryStatus && <span className="badge">{p.injuryStatus}</span>}
                   <WatchStar playerKey={p.playerKey} name={p.name} initial={watched.has(p.playerKey)} />
                   <span className="muted" style={{ display: "block", fontSize: "0.8rem" }}>{p.nbaTeam} · {fmtPositions(p.positions)}</span>

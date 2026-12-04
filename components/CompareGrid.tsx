@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CompareRow } from "@/lib/view/compare.ts";
 import type { Player } from "@/lib/yahoo/parse.ts";
 import { fmt, fmtPositions } from "@/lib/format.ts";
@@ -19,7 +20,7 @@ export function CompareGrid({ columns, rows, windowLabel }: { columns: Player[];
             {columns.map((p, i) => (
               <th key={p.playerKey} className="num" style={{ verticalAlign: "bottom" }}>
                 <span className="swatch" style={{ background: seriesColor(i) }} />
-                <a href={`/player/${p.playerKey}`} style={{ color: "var(--text)", fontSize: "0.95rem" }}>{p.name}</a>
+                <Link href={`/player/${p.playerKey}`} prefetch={false} style={{ color: "var(--text)", fontSize: "0.95rem" }}>{p.name}</Link>
                 {p.injuryStatus && <span className="badge">{p.injuryStatus}</span>}
                 <div className="muted" style={{ fontWeight: 400 }}>{p.nbaTeam} · {fmtPositions(p.positions)}</div>
               </th>

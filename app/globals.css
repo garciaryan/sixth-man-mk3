@@ -345,3 +345,44 @@ input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--border)
 
 /* Long lists: the next page loads in place, below the rows already shown. */
 .show-more { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font-size: 0.85rem; }
+
+/* Loading skeletons: page-shaped placeholders. Hidden for the first 300ms so quick loads never flash; then one soft
+   sky-blue highlight rolls down the rows, each row (--i) a beat after the one above. */
+.skeleton { animation: sk-reveal 0.25s ease 0.3s both; }
+.bone { display: block; flex: none; max-width: 100%; background: color-mix(in srgb, var(--border) 75%, var(--surface));
+  animation: sk-roll 1.8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 70ms); }
+.sk-lines { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sk-window { gap: 2px; }
+.sk-search { flex: 1 1 280px; max-width: 440px; }
+.sk-table { padding: 4px 0; }
+.sk-trow { display: grid; grid-template-columns: 28px 28px minmax(170px, 1fr) repeat(9, minmax(40px, 64px)); align-items: center;
+  gap: 0 10px; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+.sk-trow:last-child { border-bottom: 0; }
+.sk-thead { padding-block: 10px; }
+.sk-num { justify-self: end; }
+.sk-player { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sk-log { grid-template-columns: minmax(70px, 1fr) repeat(9, minmax(32px, 64px)); }
+.sk-cmp { grid-template-columns: minmax(90px, 1fr) repeat(2, minmax(60px, 140px)); }
+.sk-list { display: none; }
+@media (max-width: 700px) {
+  .players-head ~ .sk-table { display: none; }
+  .sk-list { display: block; list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; }
+  .sk-lrow { display: grid; grid-template-columns: 22px 36px minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 12px 10px;
+    border-bottom: 1px solid var(--border); }
+  .sk-lrow:last-child { border-bottom: 0; }
+  .sk-window { display: flex; }
+  .sk-window .bone { flex: 1; }
+  .sk-search { flex-basis: 100%; max-width: none; }
+  .ph-tools > .bone:not(.sk-search) { flex: 1 1 0; }
+  .sk-lrow > .bone:first-child { margin-top: 9px; }
+  .sk-head { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .sk-log, .sk-cmp { grid-template-columns: minmax(60px, 1fr) repeat(4, 32px); }
+  .sk-log > .bone:nth-child(n + 6) { display: none; }
+}
+@keyframes sk-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sk-roll {
+  0%, 60%, 100% { background: color-mix(in srgb, var(--border) 75%, var(--surface)); }
+  25% { background: color-mix(in srgb, var(--accent-soft) 55%, var(--border)); }
+}
+@media (prefers-reduced-motion: reduce) { .skeleton { animation-duration: 0.01s; } .bone { animation: none; } }

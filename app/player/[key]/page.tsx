@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getGames } from "@/lib/store.ts";
 import { WINDOWS, WINDOW_LABELS, windowRange, yesterday } from "@/lib/dates.ts";
@@ -35,9 +36,9 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
             {[player.uniformNumber && `#${player.uniformNumber}`, player.nbaTeam, fmtPositions(player.positions)].filter(Boolean).join(" · ")}
           </p>
           {owner && (
-            <a className="owner-line" href={`/players?owner=${encodeURIComponent(owner.teamKey)}`}>
+            <Link className="owner-line" href={`/players?owner=${encodeURIComponent(owner.teamKey)}`}>
               {owner.name}
-            </a>
+            </Link>
           )}
         </div>
       </div>
@@ -80,7 +81,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ key: st
           </table>
         </div>
       )}
-      <p><a href="/players">Back to players</a></p>
+      <p><Link href="/players">Back to players</Link></p>
     </main>
   );
 }

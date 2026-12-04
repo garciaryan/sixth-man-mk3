@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { currentHref, type NavItem, type NavModel } from "@/lib/view/nav.ts";
 import { Icon } from "./icons.tsx";
+import { PlayersSkeleton } from "./Skeleton.tsx";
 
 function Logo({ url, name, size }: { url: string | null | undefined; name: string; size: number }) {
   const [broken, setBroken] = useState(false);
@@ -38,7 +40,13 @@ export function DrawerShell({ model, statsThrough, children }: { model: NavModel
   const pathname = usePathname();
   const search = useSearchParams();
 
-  useEffect(() => setOpen(false), [pathname, search]);
+  // A drawer link to another players list only changes the query string, and Next keeps the old page up with no sign of
+  // loading until the new one arrives. So the drawer shows the players skeleton itself until the URL changes.
+  const [loadingList, setLoadingList] = useState(false);
+  useEffect(() => {
+    setOpen(false);
+    setLoadingList(false);
+  }, [pathname, search]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -54,12 +62,16 @@ export function DrawerShell({ model, statsThrough, children }: { model: NavModel
   const current = currentHref(allHrefs, pathname, new URLSearchParams(search.toString()));
   const link = (item: NavItem) => {
     const isOn = item.href === current;
+    const onClick = (e: MouseEvent) => {
+      if (isOn || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (item.href.startsWith("/players")) setLoadingList(true);
+    };
     return (
-      <a key={item.href} href={item.href} className={`drawer-item${isOn ? " on" : ""}`} aria-current={isOn ? "page" : undefined}>
+      <Link key={item.href} href={item.href} onClick={onClick} className={`drawer-item${isOn ? " on" : ""}`} aria-current={isOn ? "page" : undefined}>
         {item.icon ? <Icon name={item.icon} /> : <Logo url={item.logoUrl} name={item.label} size={22} />}
         <span className="drawer-label">{item.label}</span>
         {item.count !== null && <span className="drawer-count">{item.count}</span>}
-      </a>
+      </Link>
     );
   };
 
@@ -102,7 +114,7 @@ export function DrawerShell({ model, statsThrough, children }: { model: NavModel
           </form>
         </div>
       </aside>
-      <div className="app-main" inert={narrow && open}>{children}</div>
+      <div className="app-main" inert={narrow && open}>{loadingList ? <PlayersSkeleton /> : children}</div>
     </div>
   );
 }

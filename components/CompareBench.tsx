@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Headshot } from "./Headshot.tsx";
 
 export type BenchPick = { playerKey: string; name: string; headshotUrl: string | null };
@@ -37,7 +38,7 @@ export function CompareBench({ picks, window, onRemove, onClear }: {
           <div className="bench-actions">
             <button type="button" className="bench-clear" onClick={onClear}>Clear</button>
             {ready && (
-              <a className="button bench-go" href={`/compare?p=${picks.map((p) => p.playerKey).join(",")}&window=${window}`}>Compare</a>
+              <Link className="button bench-go" href={`/compare?p=${picks.map((p) => p.playerKey).join(",")}&window=${window}`}>Compare</Link>
             )}
           </div>
         )}

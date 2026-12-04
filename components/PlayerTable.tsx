@@ -119,7 +119,7 @@ export function PlayerTable(props: {
                     <WatchStar playerKey={r.playerKey} name={r.name} initial={r.watched} />
                     <Headshot url={r.headshotUrl} size={28} />
                     <div>
-                      <a href={`/player/${r.playerKey}`}>{r.name}</a>
+                      <Link href={`/player/${r.playerKey}`} prefetch={false}>{r.name}</Link>
                       {r.injury && <span className="badge">{r.injury}</span>}
                       <div className="muted" style={{ fontSize: "0.8rem" }}>{r.meta}</div>
                     </div>
@@ -145,7 +145,7 @@ export function PlayerTable(props: {
               <Headshot url={r.headshotUrl} size={36} />
               <div className="pl-id">
                 <div className="pl-name">
-                  <a href={`/player/${r.playerKey}`}>{r.name}</a>
+                  <Link href={`/player/${r.playerKey}`} prefetch={false}>{r.name}</Link>
                   {r.injury && <span className="badge">{r.injury}</span>}
                   <WatchStar playerKey={r.playerKey} name={r.name} initial={r.watched} />
                 </div>
