@@ -19,3 +19,17 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
+
+  # Ships main to Fly only after the checks pass. Pull requests are checked but never deployed.
+  deploy:
+    name: Deploy to Fly
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-group # one deploy at a time; a newer push waits for the running one
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

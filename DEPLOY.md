@@ -40,6 +40,10 @@ optional: without it, one is made on the volume at first boot.
 
 Never scale past one machine (`fly scale count 1`).
 
+After the first deploy, every push to `main` deploys itself: the `deploy` job in `.github/workflows/ci.yml` runs
+`flyctl deploy --remote-only` once tests, typecheck and build pass. It needs a `FLY_API_TOKEN` repository secret
+(`fly tokens create deploy`).
+
 ## 4. Nightly sync
 
 In the GitHub repo settings:

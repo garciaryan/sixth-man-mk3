@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "s.yimg.com", pathname: "/dh/ap/default/**" },
     ],
     minimumCacheTTL: 60 * 60 * 24 * 30, // a player's photo rarely changes; resize each one once a month at most
+    qualities: [80], // the one quality Headshot asks for; Next 16 refuses any quality not listed
   },
 };
 
