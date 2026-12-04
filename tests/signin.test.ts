@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { migrate, migrations } from "../lib/migrations.ts";
-import { getUser } from "../lib/store.ts";
+import { getUser, saveTeams, upsertUser } from "../lib/store.ts";
 import { getService } from "../lib/yahoo/auth-store.ts";
-import { completeSignIn, needsRecheck, RECHECK_MS } from "../lib/signin.ts";
+import { completeSignIn, needsRecheck, recheckMembership, RECHECK_MS } from "../lib/signin.ts";
 import { stubFetch, json } from "./helpers/fetch-stub.ts";
 import { fixture } from "./helpers/fixtures.ts";
 
@@ -133,4 +133,38 @@ test("with no admin configured, a turned-away sign-in logs the GUID to use", asy
   }
   assert.match(logged.join("\n"), /ADMIN_YAHOO_GUID=NEWGUID/);
   assert.equal(getUser(db, "NEWGUID"), null);
+});
+
+function recheckDb(teams: { teamKey: string; managerGuids: string[] }[]) {
+  const db = new DatabaseSync(":memory:");
+  migrate(db, migrations);
+  saveTeams(db, teams.map((t) => ({ ...t, name: t.teamKey, logoUrl: null })));
+  upsertUser(db, { guid: "G1", name: "Pat", teamKey: "L.t.1", checkedAt: NOW });
+  upsertUser(db, { guid: "ADMINGUID", name: "Admin", teamKey: null, checkedAt: NOW });
+  return db;
+}
+
+test("re-check passes a manager still on a synced team, and updates their team and time", () => {
+  const db = recheckDb([{ teamKey: "L.t.2", managerGuids: ["G1"] }]);
+  const later = NOW + RECHECK_MS;
+  assert.equal(recheckMembership(db, "G1", "ADMINGUID", later), "ok");
+  assert.deepEqual(getUser(db, "G1"), { guid: "G1", name: "Pat", teamKey: "L.t.2", checkedAt: later });
+});
+
+test("re-check turns away a manager no synced team lists", () => {
+  const db = recheckDb([{ teamKey: "L.t.2", managerGuids: ["OTHER"] }]);
+  assert.equal(recheckMembership(db, "G1", "ADMINGUID", NOW + RECHECK_MS), "denied");
+  assert.equal(getUser(db, "G1")?.checkedAt, NOW);
+});
+
+test("re-check always passes the admin", () => {
+  const db = recheckDb([{ teamKey: "L.t.2", managerGuids: ["OTHER"] }]);
+  assert.equal(recheckMembership(db, "ADMINGUID", "ADMINGUID", NOW + RECHECK_MS), "ok");
+  assert.equal(getUser(db, "ADMINGUID")?.checkedAt, NOW + RECHECK_MS);
+});
+
+test("re-check falls back to Yahoo sign-in with no synced teams or no user row", () => {
+  assert.equal(recheckMembership(recheckDb([]), "G1", "ADMINGUID", NOW + RECHECK_MS), "signin");
+  const db = recheckDb([{ teamKey: "L.t.2", managerGuids: ["NEW"] }]);
+  assert.equal(recheckMembership(db, "NEW", "ADMINGUID", NOW), "signin");
 });

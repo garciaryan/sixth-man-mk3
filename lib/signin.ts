@@ -1,6 +1,6 @@
 // Sign in with Yahoo: who is this, and do they manage a team in our league? Server-side only.
 import type { DatabaseSync } from "node:sqlite";
-import { getLeague, upsertUser } from "./store.ts";
+import { getLeague, getTeams, getUser, upsertUser } from "./store.ts";
 import { saveService } from "./yahoo/auth-store.ts";
 import { createClient } from "./yahoo/client.ts";
 import { getUserTeams } from "./yahoo/api.ts";
@@ -73,4 +73,19 @@ export async function completeSignIn(
 /** True when the user must sign in again so their league membership is checked. */
 export function needsRecheck(user: { checkedAt: number } | null, now: number): boolean {
   return !user || now - user.checkedAt >= RECHECK_MS;
+}
+
+/**
+ * The daily membership re-check, answered from the teams the nightly sync stored, so managers aren't sent back
+ * through Yahoo each day. "signin" when there's nothing local to go on (no synced teams, or no user row yet).
+ */
+export function recheckMembership(db: DatabaseSync, guid: string, adminGuid: string, now: number): "ok" | "denied" | "signin" {
+  const user = getUser(db, guid);
+  const teams = getTeams(db);
+  if (!user || teams.length === 0) return "signin";
+  const teamKey = teams.find((t) => t.managerGuids.includes(guid))?.teamKey ?? null;
+  const isAdmin = adminGuid !== "" && guid === adminGuid;
+  if (!isAdmin && !teamKey) return "denied";
+  upsertUser(db, { ...user, teamKey, checkedAt: now });
+  return "ok";
 }

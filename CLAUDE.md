@@ -10,7 +10,8 @@ using that league's point values. Spec: `docs/superpowers/specs/2026-10-16-sixth
 - Fly.io, one machine (never more), SQLite at `${DATA_DIR}/sixth.db` on a volume at `/data`; suspends when idle.
 - Access: "Sign in with Yahoo". Only managers of `LEAGUE_KEY` get in. `ADMIN_YAHOO_GUID` is the admin; only the
   admin's Yahoo tokens are stored (`yahoo_auth`), and they drive the sync. Other users' tokens are discarded after the
-  membership check. Membership is re-checked every 24 hours.
+  membership check. Membership is re-checked every 24 hours against the manager GUIDs in the synced `teams` table, with
+  no Yahoo redirect; Yahoo sign-in runs again only when nothing is synced or the 30-day session cookie expires.
 - Data: a nightly sync stores per-player, per-date raw stats in `game_stats`. Pages read only SQLite. Triggers: GitHub
   Actions cron (`POST /api/sync` with `SYNC_TOKEN`), catch-up when the last synced date is before yesterday, and the
   admin's Sync now button. The sync is single flight and resumes from `sync_state.last_date`. Between syncs, signed-in
